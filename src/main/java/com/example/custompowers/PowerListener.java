@@ -1,0 +1,64 @@
+package com.example.custompowers;
+
+import org.bukkit.GameMode;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+
+public final class PowerListener implements Listener {
+
+    private final CustomPowers plugin;
+
+    public PowerListener(CustomPowers plugin) {
+        this.plugin = plugin;
+    }
+
+    /** The offhand keybind (F by default) fires a swap-hand event. */
+    @EventHandler(ignoreCancelled = true)
+    public void onSwap(PlayerSwapHandItemsEvent e) {
+        Player p = e.getPlayer();
+        Power power = plugin.powerOf(p);
+        if (power == null) return;
+        if (p.getGameMode() == GameMode.SPECTATOR) return;
+
+        e.setCancelled(true); // don't actually swap items
+        if (p.isSneaking()) {
+            plugin.cast(p, power, 2, power.utility());
+        } else {
+            plugin.cast(p, power, 1, power.damage());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFall(EntityDamageEvent e) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.FALL) return;
+        if (e.getEntity() instanceof Player p
+                && plugin.noFallUntil.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis()) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onProjectile(EntityDamageByEntityEvent e) {
+        if (e.getDamager() instanceof Projectile && e.getEntity() instanceof Player p
+                && plugin.projectileImmuneUntil.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis()) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        e.getPlayer().setGravity(true); // safety net if someone logged out mid Bat Form
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        plugin.clearState(e.getPlayer());
+    }
+}
