@@ -2,6 +2,8 @@ package com.example.custompowers;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Particle;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -35,6 +37,20 @@ public final class CustomPowers extends JavaPlugin {
         PowerCommand cmd = new PowerCommand(this);
         getCommand("power").setExecutor(cmd);
         getCommand("power").setTabCompleter(cmd);
+        // Keep a compact live ability/cooldown display in the action bar.
+        new BukkitRunnable() {
+            @Override public void run() {
+                for (Player player : getServer().getOnlinePlayers()) {
+                    Power power = powerOf(player);
+                    if (power == null) continue;
+                    String first = cooldownLabel(player, power, 1, power.damage());
+                    String second = cooldownLabel(player, power, 2, power.utility());
+                    player.sendActionBar(Component.text(
+                            "[F] " + power.damage().name() + " " + first
+                                    + "   [Shift+F] " + power.utility().name() + " " + second));
+                }
+            }
+        }.runTaskTimer(this, 1L, 10L);
         getLogger().info("Loaded " + Powers.all().size() + " powers.");
     }
 
@@ -58,8 +74,24 @@ public final class CustomPowers extends JavaPlugin {
         projectileImmuneUntil.remove(p.getUniqueId());
     }
 
+
+    private String cooldownLabel(Player player, Power power, int slot, Ability ability) {
+        String key = power.id() + ":" + slot;
+        long ready = cooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(key, 0L);
+        long remaining = ready - System.currentTimeMillis();
+        return remaining <= 0 ? "READY" : String.format("%.1fs", remaining / 1000.0);
+    }
+
     /** Handles cooldown checking and firing of an ability. slot = 1 (F) or 2 (Sneak+F). */
     public void cast(Player p, Power power, int slot, Ability ability) {
+        // Slot 1 contains attack abilities. Require a living target under the crosshair
+        // before casting; Fx.target accepts mobs and players, but excludes spectators.
+        if (slot == 1 && Fx.target(p, 40) == null) {
+            p.sendActionBar(Component.text("Lock onto a mob or player to use this attack",
+                    NamedTextColor.RED));
+            return;
+        }
+
         String key = power.id() + ":" + slot;
         Map<String, Long> map = cooldowns.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>());
         long now = System.currentTimeMillis();

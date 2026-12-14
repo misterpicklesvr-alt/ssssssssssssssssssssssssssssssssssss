@@ -5,7 +5,9 @@
 - **F (offhand key)** = damage ability
 - **Sneak + F** = movement / healing ability
 
-Damage and healing numbers are in hearts (1 heart = 2 HP). Edit them in `Powers.java`.
+Damage and healing numbers are in hearts (1 heart = 2 HP). Attack damage has been increased by about 30%, and all ability cooldowns are 50% longer to keep stronger attacks balanced. Edit values in `Powers.java`.
+
+The action bar continuously displays both ability names and whether each is READY or its remaining cooldown. First-time players see a rotating particle-spiral power-awakening intro when they join.
 
 ## Commands
 - `/power list` – show all powers and cooldowns

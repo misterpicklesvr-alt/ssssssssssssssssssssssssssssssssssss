@@ -65,7 +65,7 @@ final class Powers {
     // ---------------------------------------------------------------- 1. Pyromancer
     private static Power pyromancer() {
         return new Power("pyromancer", "Pyromancer",
-                new Ability("Fireball", 12, p -> {
+                new Ability("Fireball", 45, p -> {
                     Fx.projectile(p, p.getEyeLocation().getDirection(), 40, 1.2, Particle.FLAME, null, 0.8, (loc, hit) -> {
                         World w = loc.getWorld();
                         w.spawnParticle(Particle.EXPLOSION, loc, 1);
@@ -73,7 +73,7 @@ final class Powers {
                         for (Entity e : w.getNearbyEntities(loc, 2, 2, 2)) {
                             if (Fx.valid(p, e)) {
                                 LivingEntity le = (LivingEntity) e;
-                                Fx.damage(p, le, 3);
+                                Fx.damage(p, le, 4);
                                 le.setFireTicks(80);
                             }
                         }
@@ -81,7 +81,7 @@ final class Powers {
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1f, 1f);
                     return true;
                 }),
-                new Ability("Ember Dash", 10, p -> {
+                new Ability("Ember Dash", 40, p -> {
                     Vector v = p.getEyeLocation().getDirection().multiply(1.8);
                     v.setY(Math.max(v.getY() * 0.5, 0.2));
                     Fx.launch(p, v);
@@ -95,15 +95,15 @@ final class Powers {
     // ---------------------------------------------------------------- 2. Stormcaller
     private static Power stormcaller() {
         return new Power("stormcaller", "Stormcaller",
-                new Ability("Lightning Strike", 15, p -> {
+                new Ability("Lightning Strike", 45, p -> {
                     LivingEntity t = Fx.target(p, 20);
                     if (t == null) return Fx.fail(p, "No target in sight");
                     t.getWorld().strikeLightningEffect(t.getLocation());
-                    Fx.damage(p, t, 4);
+                    Fx.damage(p, t, 5);
                     Fx.effect(t, PotionEffectType.SLOWNESS, 1, 0);
                     return true;
                 }),
-                new Ability("Static Leap", 12, p -> {
+                new Ability("Static Leap", 40, p -> {
                     Vector v = Fx.flat(p.getEyeLocation().getDirection()).multiply(1.2);
                     v.setY(1.1);
                     Fx.launch(p, v);
@@ -117,21 +117,21 @@ final class Powers {
     // ---------------------------------------------------------------- 3. Frostbinder
     private static Power frostbinder() {
         return new Power("frostbinder", "Frostbinder",
-                new Ability("Frost Shards", 10, p -> {
+                new Ability("Frost Shards", 45, p -> {
                     Vector base = p.getEyeLocation().getDirection();
                     for (int i = -1; i <= 1; i++) {
                         Vector dir = base.clone().rotateAroundY(Math.toRadians(i * 8));
                         Fx.projectile(p, dir, 20, 1.2, Particle.SNOWFLAKE, null, 0.6, (loc, hit) -> {
                             if (hit == null) return;
                             hit.setNoDamageTicks(0); // let all three shards land
-                            Fx.damage(p, hit, 1.5);
+                            Fx.damage(p, hit, 2);
                             Fx.effect(hit, PotionEffectType.SLOWNESS, 3, 1);
                         });
                     }
                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 1.6f);
                     return true;
                 }),
-                new Ability("Ice Skate", 18, p -> {
+                new Ability("Ice Skate", 40, p -> {
                     Fx.effect(p, PotionEffectType.SPEED, 5, 2);
                     new BukkitRunnable() {
                         int ticks = 0;
@@ -164,15 +164,15 @@ final class Powers {
     // ---------------------------------------------------------------- 4. Verdant
     private static Power verdant() {
         return new Power("verdant", "Verdant",
-                new Ability("Thorn Volley", 12, p -> {
+                new Ability("Thorn Volley", 45, p -> {
                     for (LivingEntity le : Fx.line(p, 6, 0.8, Particle.HAPPY_VILLAGER, null)) {
-                        Fx.damage(p, le, 3);
+                        Fx.damage(p, le, 4);
                         Fx.effect(le, PotionEffectType.POISON, 3, 0);
                     }
                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_GRASS_BREAK, 1f, 0.8f);
                     return true;
                 }),
-                new Ability("Bloom", 25, p -> {
+                new Ability("Bloom", 50, p -> {
                     for (Player ally : Fx.nearbyPlayers(p, 5)) {
                         Fx.effect(ally, PotionEffectType.REGENERATION, 5, 0);
                     }
@@ -197,9 +197,9 @@ final class Powers {
     // ---------------------------------------------------------------- 5. Shadow
     private static Power shadow() {
         return new Power("shadow", "Shadow",
-                new Ability("Shade Slash", 10, p -> {
+                new Ability("Shade Slash", 45, p -> {
                     for (LivingEntity le : Fx.line(p, 5, 1.0, Particle.LARGE_SMOKE, null)) {
-                        Fx.damage(p, le, 3.5);
+                        Fx.damage(p, le, 4.5);
                         Fx.effect(le, PotionEffectType.BLINDNESS, 2, 0);
                     }
                     p.getWorld().spawnParticle(Particle.SWEEP_ATTACK,
@@ -207,7 +207,7 @@ final class Powers {
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 0.6f);
                     return true;
                 }),
-                new Ability("Shadow Step", 14, p -> {
+                new Ability("Shadow Step", 40, p -> {
                     if (!Fx.blink(p, 10, Particle.SMOKE)) return false;
                     Fx.effect(p, PotionEffectType.INVISIBILITY, 3, 0);
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.2f);
@@ -218,7 +218,7 @@ final class Powers {
     // ---------------------------------------------------------------- 6. Gale
     private static Power gale() {
         return new Power("gale", "Gale",
-                new Ability("Wind Blast", 12, p -> {
+                new Ability("Wind Blast", 45, p -> {
                     Location eye = p.getEyeLocation();
                     Vector dir = eye.getDirection();
                     Vector push = Fx.flat(dir).multiply(1.5);
@@ -228,7 +228,7 @@ final class Powers {
                         LivingEntity le = (LivingEntity) e;
                         Vector to = le.getEyeLocation().toVector().subtract(eye.toVector());
                         if (to.length() > 6 || to.clone().normalize().dot(dir) < 0.82) continue; // ~35 degree cone
-                        Fx.damage(p, le, 2);
+                        Fx.damage(p, le, 2.5);
                         le.setVelocity(push);
                     }
                     for (int d = 1; d <= 6; d++) {
@@ -238,7 +238,7 @@ final class Powers {
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PHANTOM_FLAP, 1f, 0.5f);
                     return true;
                 }),
-                new Ability("Updraft", 20, p -> {
+                new Ability("Updraft", 40, p -> {
                     Vector v = Fx.flat(p.getEyeLocation().getDirection()).multiply(0.3);
                     v.setY(1.7);
                     Fx.launch(p, v);
@@ -252,7 +252,7 @@ final class Powers {
     // ---------------------------------------------------------------- 7. Terra
     private static Power terra() {
         return new Power("terra", "Terra",
-                new Ability("Rock Slam", 13, p -> {
+                new Ability("Rock Slam", 45, p -> {
                     Vector dir = Fx.flat(p.getEyeLocation().getDirection());
                     if (dir.lengthSquared() == 0) return Fx.fail(p, "Look more level");
                     Location origin = p.getLocation();
@@ -279,7 +279,7 @@ final class Powers {
                             for (Entity e : at.getWorld().getNearbyEntities(at, 1.5, 2, 1.5)) {
                                 if (Fx.valid(p, e) && alreadyHit.add(e.getUniqueId())) {
                                     LivingEntity le = (LivingEntity) e;
-                                    Fx.damage(p, le, 3.5);
+                                    Fx.damage(p, le, 4.5);
                                     le.setVelocity(new Vector(0, 0.6, 0));
                                 }
                             }
@@ -287,7 +287,7 @@ final class Powers {
                     }.runTaskTimer(CustomPowers.get(), 0L, 1L);
                     return true;
                 }),
-                new Ability("Stone Skin", 25, p -> {
+                new Ability("Stone Skin", 50, p -> {
                     p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 6.0)); // 3 hearts
                     Fx.effect(p, PotionEffectType.RESISTANCE, 5, 0);
                     Fx.effect(p, PotionEffectType.SLOWNESS, 5, 0);
@@ -304,17 +304,17 @@ final class Powers {
     // ---------------------------------------------------------------- 8. Aqua
     private static Power aqua() {
         return new Power("aqua", "Aqua",
-                new Ability("Water Jet", 11, p -> {
+                new Ability("Water Jet", 45, p -> {
                     Vector push = p.getEyeLocation().getDirection().multiply(1.0);
                     push.setY(Math.max(push.getY(), 0.2));
                     for (LivingEntity le : Fx.line(p, 8, 0.9, Particle.SPLASH, null)) {
-                        Fx.damage(p, le, 3);
+                        Fx.damage(p, le, 4);
                         le.setVelocity(push);
                     }
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_SPLASH, 1f, 1.2f);
                     return true;
                 }),
-                new Ability("Riptide Surge", 16, p -> {
+                new Ability("Riptide Surge", 40, p -> {
                     Vector v = p.getEyeLocation().getDirection().multiply(2.0);
                     v.setY(Math.max(v.getY() * 0.6, 0.2));
                     Fx.launch(p, v);
@@ -329,10 +329,10 @@ final class Powers {
     // ---------------------------------------------------------------- 9. Vampire
     private static Power vampire() {
         return new Power("vampire", "Vampire",
-                new Ability("Life Drain", 14, p -> {
+                new Ability("Life Drain", 45, p -> {
                     LivingEntity t = Fx.target(p, 6);
                     if (t == null) return Fx.fail(p, "No target within 6 blocks");
-                    Fx.damage(p, t, 3);
+                    Fx.damage(p, t, 4);
                     Fx.heal(p, 1.5);
                     Location from = t.getLocation().add(0, 1, 0);
                     Vector way = p.getLocation().add(0, 1, 0).toVector().subtract(from.toVector());
@@ -347,7 +347,7 @@ final class Powers {
                     p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITCH_DRINK, 1f, 0.7f);
                     return true;
                 }),
-                new Ability("Bat Form", 20, p -> {
+                new Ability("Bat Form", 40, p -> {
                     CustomPowers plugin = CustomPowers.get();
                     Vector dir = p.getEyeLocation().getDirection().multiply(0.9);
                     plugin.projectileImmuneUntil.put(p.getUniqueId(), System.currentTimeMillis() + 900);
@@ -390,14 +390,14 @@ final class Powers {
     // ---------------------------------------------------------------- 10. Lightbringer
     private static Power lightbringer() {
         return new Power("lightbringer", "Lightbringer",
-                new Ability("Radiant Beam", 14, p -> {
+                new Ability("Radiant Beam", 45, p -> {
                     for (LivingEntity le : Fx.line(p, 15, 0.8, Particle.END_ROD, null)) {
-                        Fx.damage(p, le, Fx.undead(le) ? 6 : 4);
+                        Fx.damage(p, le, Fx.undead(le) ? 8 : 5.5);
                     }
                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.8f);
                     return true;
                 }),
-                new Ability("Dawn Heal", 30, p -> {
+                new Ability("Dawn Heal", 50, p -> {
                     Fx.heal(p, 5);
                     for (Player ally : Fx.nearbyPlayers(p, 6)) {
                         Fx.heal(ally, 2);
