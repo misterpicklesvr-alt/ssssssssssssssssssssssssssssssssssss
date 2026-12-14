@@ -1,0 +1,14 @@
+name: CustomPowers
+version: '${project.version}'
+main: com.example.custompowers.CustomPowers
+api-version: '1.21'
+description: 10 custom powers with 2 abilities each (F and Sneak+F).
+commands:
+  power:
+    description: View or set your power
+    usage: /power <list|info|set|clear>
+    aliases: [powers]
+permissions:
+  custompowers.admin:
+    description: Allows setting and clearing powers
+    default: op
