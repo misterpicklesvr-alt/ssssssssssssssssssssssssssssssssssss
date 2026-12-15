@@ -27,8 +27,8 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
 
     private static void describe(CommandSender s, Power p) {
         msg(s, p.displayName(), NamedTextColor.GOLD);
-        msg(s, "  [F] " + p.damage().name() + " (" + p.damage().cooldownSeconds() + "s cooldown)", NamedTextColor.RED);
-        msg(s, "  [Sneak+F] " + p.utility().name() + " (" + p.utility().cooldownSeconds() + "s cooldown)", NamedTextColor.AQUA);
+        msg(s, "  [Offhand key] " + p.damage().name() + " (" + p.damage().cooldownSeconds() + "s cooldown)", NamedTextColor.RED);
+        msg(s, "  [Sneak + Offhand key] " + p.utility().name() + " (" + p.utility().cooldownSeconds() + "s cooldown)", NamedTextColor.AQUA);
     }
 
     @Override

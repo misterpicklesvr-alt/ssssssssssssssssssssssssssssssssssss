@@ -2,12 +2,17 @@
 
 10 custom powers, 2 abilities each:
 
-- **F (offhand key)** = damage ability
-- **Sneak + F** = movement / healing ability
+- **Offhand key** (F by default, whatever you've bound it to) = damage ability
+- **Sneak + offhand key** = movement / healing ability
 
-Damage and healing numbers are in hearts (1 heart = 2 HP). Attack damage has been increased by about 30%, and all ability cooldowns are 50% longer to keep stronger attacks balanced. Edit values in `Powers.java`.
+## Damage
+Every attack deals a **fixed 2.5 or 3 hearts** and ignores armor, armor toughness, protection enchants and Resistance (absorption hearts from Stone Skin still soak it). Mix: 3 hearts = Pyromancer, Frostbinder (3 shards x 1), Shadow, Terra, Lightbringer; 2.5 hearts = Stormcaller, Verdant, Gale, Aqua, Vampire. Edit values in `Powers.java`. Creative-mode players can't be hurt.
 
-The action bar continuously displays both ability names and whether each is READY or its remaining cooldown. First-time players see a rotating particle-spiral power-awakening intro when they join.
+## Cooldown HUD
+The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
+
+## Power roll
+Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/power clear` removes it (they will re-roll next join); `/power set` changes it.
 
 ## Commands
 - `/power list` – show all powers and cooldowns

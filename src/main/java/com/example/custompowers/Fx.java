@@ -4,13 +4,17 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.AbstractSkeleton;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Phantom;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.SkeletonHorse;
@@ -43,15 +47,43 @@ final class Fx {
                 || e instanceof Wither || e instanceof SkeletonHorse || e instanceof ZombieHorse;
     }
 
-    /** Sends an action bar message and returns false (for "ability failed, no cooldown"). */
+    /** Shows a message on the action bar (held for a moment so the HUD doesn't overwrite it) and returns false. */
     static boolean fail(Player p, String message) {
-        p.sendActionBar(net.kyori.adventure.text.Component.text(message,
+        CustomPowers.get().flash(p, net.kyori.adventure.text.Component.text(message,
                 net.kyori.adventure.text.format.NamedTextColor.RED));
         return false;
     }
 
+    /**
+     * Deals a FIXED amount of damage (in hearts) that ignores armour, armour toughness, enchantments
+     * and the Resistance effect. Only absorption hearts (Stone Skin) can soak it up.
+     * Lethal hits go through real damage so kill credit, drops and death messages still work.
+     */
     static void damage(Player src, LivingEntity target, double hearts) {
-        target.damage(hearts * 2.0, src);
+        if (target.isDead() || !target.isValid()) return;
+        if (target instanceof Player pl && pl.getGameMode() == GameMode.CREATIVE) return;
+
+        double amount = hearts * 2.0;
+        double absorb = target.getAbsorptionAmount();
+        double health = target.getHealth();
+
+        if (health + absorb <= amount) {
+            // Lethal: let the game handle the death properly (kill credit, drops, death message).
+            DamageSource source = DamageSource.builder(DamageType.MAGIC)
+                    .withCausingEntity(src).withDirectEntity(src).build();
+            target.setNoDamageTicks(0);
+            target.damage(100000.0, source);
+            return;
+        }
+
+        double fromAbsorb = Math.min(absorb, amount);
+        if (fromAbsorb > 0) target.setAbsorptionAmount(absorb - fromAbsorb);
+        target.setHealth(health - (amount - fromAbsorb));
+
+        target.playHurtAnimation(0f);
+        Sound hurt = target.getHurtSound();
+        if (hurt != null) target.getWorld().playSound(target.getLocation(), hurt, 1f, 1f);
+        if (target instanceof Mob mob) mob.setTarget(src);
     }
 
     static void heal(LivingEntity e, double hearts) {
