@@ -2,7 +2,7 @@
 
 10 custom powers, 2 abilities each:
 
-- **Offhand key** (F by default, whatever you've bound it to) = damage ability
+- **Offhand key** (F by default, whatever you've bound it to) = damage ability while locked onto a mob or player; otherwise it swaps items normally
 - **Sneak + offhand key** = movement / healing ability
 
 ## Damage

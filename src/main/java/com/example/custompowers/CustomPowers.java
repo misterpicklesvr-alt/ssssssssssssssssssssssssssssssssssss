@@ -91,17 +91,15 @@ public final class CustomPowers extends JavaPlugin {
     }
 
 
-    private static final int BAR_SEGMENTS = 10;
+    private static final int BAR_SEGMENTS = 5;
     private static final TextColor EMPTY_SEGMENT = TextColor.color(0x3A3A3A);
 
     private Component hud(Player player, Power power) {
         PowerStyle st = PowerStyle.of(power.id());
         // Keybind components are shown by the client as whatever key THIS player bound them to.
         Component offhand = Component.keybind("key.swapOffhand");
-        Component attackKey = Component.text("[", NamedTextColor.GRAY).append(offhand).append(Component.text("]"));
-        Component utilityKey = Component.text("[", NamedTextColor.GRAY)
-                .append(Component.keybind("key.sneak")).append(Component.text(" + "))
-                .append(offhand).append(Component.text("]"));
+        Component attackKey = offhand;
+        Component utilityKey = Component.keybind("key.sneak").append(Component.text("+")).append(offhand);
         return slotHud(player, power, 1, power.damage(), st, st.attackIcon(), attackKey)
                 .append(Component.text("   "))
                 .append(slotHud(player, power, 2, power.utility(), st, st.utilityIcon(), utilityKey));
@@ -116,11 +114,11 @@ public final class CustomPowers extends JavaPlugin {
         double progress = Math.min(1.0, Math.max(0.0, 1.0 - remaining / total));
         int filled = (int) Math.round(progress * BAR_SEGMENTS);
 
-        Component bar = Component.text("█".repeat(filled), st.color())
-                .append(Component.text("█".repeat(BAR_SEGMENTS - filled), EMPTY_SEGMENT));
+        Component bar = Component.text("|".repeat(filled), st.color())
+                .append(Component.text("|".repeat(BAR_SEGMENTS - filled), EMPTY_SEGMENT));
         Component status = remaining == 0
                 ? Component.text("READY", st.color(), TextDecoration.BOLD)
-                : Component.text(String.format("%.1fs", remaining / 1000.0), NamedTextColor.GRAY);
+                : Component.text(((remaining + 999) / 1000) + "s", NamedTextColor.GRAY);
 
         return Component.text(icon + " ", st.color(), TextDecoration.BOLD)
                 .append(key.colorIfAbsent(NamedTextColor.WHITE)).append(Component.text(" "))
@@ -130,20 +128,12 @@ public final class CustomPowers extends JavaPlugin {
 
     /** Handles cooldown checking and firing of an ability. slot = 1 (offhand key) or 2 (Sneak + offhand key). */
     public void cast(Player p, Power power, int slot, Ability ability) {
-        // Slot 1 contains attack abilities. Require a living target under the crosshair
-        // before casting; Fx.target accepts mobs and players, but excludes spectators.
-        if (slot == 1 && Fx.target(p, 40) == null) {
-            flash(p, Component.text("Lock onto a mob or player to use this attack",
-                    NamedTextColor.RED));
-            return;
-        }
-
         String key = power.id() + ":" + slot;
         Map<String, Long> map = cooldowns.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>());
         long now = System.currentTimeMillis();
         long ready = map.getOrDefault(key, 0L);
         if (ready > now) {
-            String secs = String.format("%.1f", (ready - now) / 1000.0);
+            long secs = (ready - now + 999) / 1000;
             flash(p, Component.text(ability.name() + " ready in " + secs + "s", NamedTextColor.RED));
             return;
         }
