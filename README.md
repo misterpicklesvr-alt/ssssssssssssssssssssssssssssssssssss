@@ -1,27 +1,51 @@
-# Legendary Weapons (Paper 1.21.11)
+# CustomPowers (Paper 1.21.11)
 
-Four legendary weapons with custom textures, abilities and crafting recipes.
+10 custom powers, 2 abilities each:
 
-| Weapon | Base item | Recipe (top → bottom) | Abilities |
-|---|---|---|---|
-| Dawnbreaker | Netherite Sword | ` N ` / `GSG` / ` B ` (N=Nether Star, G=Gold Block, S=Netherite Sword, B=Blaze Rod) | +6 dmg & fire vs undead; right-click Holy Burst (20s) |
-| Stormbringer | Netherite Axe | ` N ` / `LAL` / ` B ` (L=Lightning Rod, A=Netherite Axe, B=Breeze Rod) | 25% lightning on hit; right-click smite (15s) |
-| Soulreaper | Netherite Hoe | ` W ` / `EHE` / ` B ` (W=Wither Skull, E=Echo Shard, H=Netherite Hoe, B=Blaze Rod) | 25% lifesteal, Wither on hit |
-| Earthshatter | Mace | ` N ` / `OMO` / ` B ` (O=Crying Obsidian, M=Mace, B=Breeze Rod) | Shockwave on hit (2s cooldown) |
+- **Offhand key** (F by default, whatever you've bound it to) = damage ability while locked onto a mob or player; otherwise it swaps items normally
+- **Sneak + offhand key** = movement / healing ability
 
-Commands: `/legendary list`, `/legendary give <weapon> [player]` (perm `legendary.give`, op by default).
+## Passive effects (permanent)
+Some powers also grant an infinite potion effect (no particles, re-applied automatically if removed by milk or death; removed if the power is changed or cleared):
+- Pyromancer: Fire Resistance
+- Frostbinder: Speed I
+- Aqua: Water Breathing
+- Vampire: Weaving (cobwebs spawn around you when you die)
+- Lightbringer: Strength I
 
-## Build
-Push to GitHub — the Action builds the jar automatically (Actions tab → artifact).
-Tag a release (`git tag v1.0.0 && git push --tags`) to publish the jar + resource pack on the Releases page.
-Local build: `mvn package` (Java 21) → `target/LegendaryWeapons-1.0.0.jar`.
+Edit them in the `PASSIVES` map at the top of `Powers.java`.
 
-## Textures
-Plugins can't ship textures themselves, so the textures are in `resourcepack/`.
-The Action zips it as `LegendaryWeapons-ResourcePack.zip`.
-Either have players install it, or set it in `server.properties`
-(`resource-pack=<direct download URL>`, `require-resource-pack=true`; also set `resource-pack-sha1`).
-Without the pack, the weapons still work and just show as their normal vanilla item.
+## Damage
+Every attack deals a **fixed 2.5 or 3 hearts** and ignores armor, armor toughness, protection enchants and Resistance (absorption hearts from Stone Skin still soak it). Mix: 3 hearts = Pyromancer, Frostbinder (3 shards x 1), Shadow, Terra, Lightbringer; 2.5 hearts = Stormcaller, Verdant, Gale, Aqua, Vampire. Edit values in `Powers.java`. Creative-mode players can't be hurt.
 
-## Requirements
-Paper 1.21.11 (uses Paper/Adventure API and the `item_model` component) and Java 21.
+## Cooldown HUD
+The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
+
+## Power roll
+Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/power clear` removes it (they will re-roll next join); `/power set` changes it.
+
+## Commands
+- `/power list` – show all powers and cooldowns
+- `/power info` – show your power
+- `/power set <power> [player]` – admin only (`custompowers.admin`, OP by default)
+- `/power clear [player]` – admin only
+
+Power ids: pyromancer, stormcaller, frostbinder, verdant, shadow, gale, terra, aqua, vampire, lightbringer
+
+## Build a .jar on GitHub
+1. Create a new GitHub repo and push this folder to it (keep the `.github` folder).
+2. Open the **Actions** tab. The *Build* workflow runs on every push.
+3. Open the finished run and download the **CustomPowers** artifact (a zip containing the .jar).
+4. Optional: push a tag like `v1.0.0` and the workflow attaches the .jar to a GitHub Release.
+
+## Install
+Drop `CustomPowers-1.0.0.jar` into your server's `plugins/` folder (Paper or a Paper fork, 1.21.11, Java 21).
+
+## Local build
+`mvn clean package` (needs JDK 21), jar ends up in `target/`.
+
+## Notes
+- "Allies" for Bloom and Dawn Heal are any other nearby players (no team check).
+- Movement distances for velocity-based abilities (dashes, leaps) are approximate. Tune the multipliers in `Powers.java`.
+- Abilities that fail (no target, blocked teleport) don't use up their cooldown.
+- Spigot is not supported (uses Paper's action bar API).

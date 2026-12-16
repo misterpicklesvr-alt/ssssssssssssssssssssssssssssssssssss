@@ -10,6 +10,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffect;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -46,6 +47,14 @@ public final class CustomPowers extends JavaPlugin {
         PowerCommand cmd = new PowerCommand(this);
         getCommand("power").setExecutor(cmd);
         getCommand("power").setTabCompleter(cmd);
+        // Keeps permanent passive effects applied (re-applies after milk, death, etc.).
+        new BukkitRunnable() {
+            @Override public void run() {
+                for (Player player : getServer().getOnlinePlayers()) {
+                    applyPassives(player);
+                }
+            }
+        }.runTaskTimer(this, 20L, 20L);
         // Live ability/cooldown HUD on the action bar, coloured per power.
         new BukkitRunnable() {
             @Override public void run() {
@@ -68,12 +77,41 @@ public final class CustomPowers extends JavaPlugin {
     }
 
     public void setPower(Player p, Power power) {
+        removePassives(p, powerOf(p)); // strip the old power's permanent effects first
         if (power == null) {
             p.getPersistentDataContainer().remove(powerKey);
         } else {
             p.getPersistentDataContainer().set(powerKey, PersistentDataType.STRING, power.id());
         }
         cooldowns.remove(p.getUniqueId());
+        applyPassives(p);
+    }
+
+    /** Gives the player their power's permanent effects (infinite duration, no particles). */
+    public void applyPassives(Player p) {
+        Power power = powerOf(p);
+        if (power == null || p.isDead()) return;
+        for (Powers.Passive passive : Powers.passives(power.id())) {
+            PotionEffect cur = p.getPotionEffect(passive.type());
+            // Don't downgrade a stronger effect (e.g. Ice Skate's Speed III); re-apply if missing/weaker.
+            if (cur != null && cur.getAmplifier() >= passive.amplifier()
+                    && (cur.getDuration() == PotionEffect.INFINITE_DURATION || cur.getAmplifier() > passive.amplifier())) {
+                continue;
+            }
+            p.addPotionEffect(new PotionEffect(passive.type(), PotionEffect.INFINITE_DURATION,
+                    passive.amplifier(), true, false, true));
+        }
+    }
+
+    /** Removes only the infinite-duration copies of a power's passive effects. */
+    public void removePassives(Player p, Power power) {
+        if (power == null) return;
+        for (Powers.Passive passive : Powers.passives(power.id())) {
+            PotionEffect cur = p.getPotionEffect(passive.type());
+            if (cur != null && cur.getDuration() == PotionEffect.INFINITE_DURATION) {
+                p.removePotionEffect(passive.type());
+            }
+        }
     }
 
     public void clearState(Player p) {

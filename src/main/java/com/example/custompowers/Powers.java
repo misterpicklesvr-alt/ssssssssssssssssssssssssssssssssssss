@@ -38,6 +38,22 @@ final class Powers {
 
     private Powers() {}
 
+    /** A permanent (infinite) potion effect that comes with a power. amplifier 0 = level I. */
+    record Passive(PotionEffectType type, int amplifier, String label) {}
+
+    /** Passive effects per power id. Edit here to add/remove/change them. */
+    private static final Map<String, List<Passive>> PASSIVES = Map.of(
+            "pyromancer", List.of(new Passive(PotionEffectType.FIRE_RESISTANCE, 0, "Fire Resistance")),
+            "frostbinder", List.of(new Passive(PotionEffectType.SPEED, 0, "Speed I")),
+            "aqua", List.of(new Passive(PotionEffectType.WATER_BREATHING, 0, "Water Breathing")),
+            "vampire", List.of(new Passive(PotionEffectType.WEAVING, 0, "Weaving")),
+            "lightbringer", List.of(new Passive(PotionEffectType.STRENGTH, 0, "Strength I"))
+    );
+
+    static List<Passive> passives(String id) {
+        return PASSIVES.getOrDefault(id.toLowerCase(Locale.ROOT), List.of());
+    }
+
     static Power get(String id) {
         return ALL.get(id.toLowerCase(Locale.ROOT));
     }

@@ -29,6 +29,12 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
         msg(s, p.displayName(), NamedTextColor.GOLD);
         msg(s, "  [Offhand key] " + p.damage().name() + " (" + p.damage().cooldownSeconds() + "s cooldown)", NamedTextColor.RED);
         msg(s, "  [Sneak + Offhand key] " + p.utility().name() + " (" + p.utility().cooldownSeconds() + "s cooldown)", NamedTextColor.AQUA);
+        List<Powers.Passive> passives = Powers.passives(p.id());
+        if (!passives.isEmpty()) {
+            StringBuilder sb = new StringBuilder("  [Passive] ");
+            for (int i = 0; i < passives.size(); i++) sb.append(i > 0 ? ", " : "").append(passives.get(i).label());
+            msg(s, sb.toString(), NamedTextColor.GREEN);
+        }
     }
 
     @Override

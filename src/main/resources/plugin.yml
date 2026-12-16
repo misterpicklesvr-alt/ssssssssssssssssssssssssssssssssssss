@@ -1,14 +1,14 @@
-name: LegendaryWeapons
+name: CustomPowers
 version: '${project.version}'
-main: dev.legendary.LegendaryPlugin
+main: com.example.custompowers.CustomPowers
 api-version: '1.21'
-description: Four legendary weapons with custom textures and recipes.
+description: 10 custom powers with 2 abilities each (offhand key and Sneak + offhand key).
 commands:
-  legendary:
-    description: Give or list legendary weapons.
-    usage: /legendary <give|list> [weapon] [player]
-    aliases: [lw]
+  power:
+    description: View or set your power
+    usage: /power <list|info|set|clear>
+    aliases: [powers]
 permissions:
-  legendary.give:
-    description: Allows /legendary give
+  custompowers.admin:
+    description: Allows setting and clearing powers
     default: op
