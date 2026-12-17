@@ -146,7 +146,7 @@ final class Powers {
                     Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 12 ticks = ~14 blocks
                     dash.setY(Math.max(dash.getY() * 0.5, 0.1));
                     Fx.launch(p, dash);
-                    Fx.noFall(p, 3);
+                    Fx.noFall(p, 5); // no fall damage after the dash
                     Fx.effect(p, PotionEffectType.FIRE_RESISTANCE, 5, 0);
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.FLAME, start, 60, 0.4, 0.3, 0.4, 0.1);
@@ -198,6 +198,7 @@ final class Powers {
                     // TELEPORT: a lightning flash where you vanish and where you land
                     Location from = p.getLocation();
                     if (!Fx.blink(p, 9, Particle.ELECTRIC_SPARK)) return false;
+                    Fx.noFall(p, 6); // no fall damage after teleporting
                     World w = p.getWorld();
                     Location to = p.getLocation();
                     w.strikeLightningEffect(from);
@@ -234,6 +235,7 @@ final class Powers {
                 }),
                 new Ability("Ice Skate", 40, p -> {
                     Fx.effect(p, PotionEffectType.SPEED, 5, 2);
+                    Fx.noFall(p, 6); // no fall damage while skating
                     Location start = p.getLocation();
                     ring(start.clone().add(0, 0.2, 0), Particle.SNOWFLAKE, 2, 24, null);
                     start.getWorld().spawnParticle(Particle.BLOCK, start.clone().add(0, 0.3, 0), 40, 0.6, 0.2, 0.6, 0, Material.ICE.createBlockData());
@@ -333,6 +335,7 @@ final class Powers {
                     // TELEPORT: dissolve into black smoke and reappear 12 blocks away
                     Location from = p.getLocation();
                     if (!Fx.blink(p, 12, Particle.LARGE_SMOKE)) return false;
+                    Fx.noFall(p, 6); // no fall damage after teleporting
                     World w = p.getWorld();
                     Location to = p.getLocation();
                     for (Location spot : new Location[]{from, to}) {
@@ -380,6 +383,7 @@ final class Powers {
                     v.setY(1.7);
                     Fx.launch(p, v);
                     Fx.effect(p, PotionEffectType.SLOW_FALLING, 8, 0);
+                    Fx.noFall(p, 12); // no fall damage after launching up
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.CLOUD, start, 60, 0.5, 0.1, 0.5, 0.15);
                     ring(start.clone().add(0, 0.2, 0), Particle.CLOUD, 1.8, 24, null);
@@ -482,6 +486,7 @@ final class Powers {
                     v.setY(Math.max(v.getY() * 0.6, 0.2));
                     Fx.launch(p, v);
                     Fx.heal(p, 2); // dash + 2 hearts of healing
+                    Fx.noFall(p, 5); // no fall damage after the dash
                     Fx.effect(p, PotionEffectType.WATER_BREATHING, 10, 0);
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.SPLASH, start, 80, 0.5, 0.4, 0.5, 0.15);
@@ -533,6 +538,7 @@ final class Powers {
                     CustomPowers plugin = CustomPowers.get();
                     Vector dir = p.getEyeLocation().getDirection().multiply(0.9);
                     plugin.projectileImmuneUntil.put(p.getUniqueId(), System.currentTimeMillis() + 900);
+                    Fx.noFall(p, 5); // no fall damage after the flight
                     p.setGravity(false);
                     List<Bat> bats = new ArrayList<>();
                     for (int i = 0; i < 5; i++) {
