@@ -56,7 +56,7 @@ final class Fx {
 
     /**
      * Deals a FIXED amount of damage (in hearts) that ignores armour, armour toughness, enchantments
-     * and the Resistance effect. Only absorption hearts (Bedrock Hide) can soak it up.
+     * and the Resistance effect. Only absorption hearts (Solid Stone) can soak it up.
      * Lethal hits go through real damage so kill credit, drops and death messages still work.
      */
     static void damage(Player src, LivingEntity target, double hearts) {
@@ -134,6 +134,11 @@ final class Fx {
 
     /** Draws a line in front of the player and returns everything it touches (stops at walls). */
     static Set<LivingEntity> line(Player p, double length, double radius, Particle particle, Object data) {
+        return line(p, length, radius, particle, data, null);
+    }
+
+    /** Same as above, with an optional second "accent" particle drawn along the beam for extra visibility. */
+    static Set<LivingEntity> line(Player p, double length, double radius, Particle particle, Object data, Particle accent) {
         Location eye = p.getEyeLocation();
         Vector dir = eye.getDirection();
         World w = p.getWorld();
@@ -142,9 +147,10 @@ final class Fx {
         if (br != null) len = br.getHitPosition().distance(eye.toVector());
         Set<LivingEntity> hits = new LinkedHashSet<>();
         Location start = eye.clone().add(0, -0.3, 0);
-        for (double d = 0.5; d <= len; d += 0.5) {
+        for (double d = 0.5; d <= len; d += 0.4) {
             Location l = start.clone().add(dir.clone().multiply(d));
-            w.spawnParticle(particle, l, 2, 0.05, 0.05, 0.05, 0, data);
+            w.spawnParticle(particle, l, 5, 0.12, 0.12, 0.12, 0, data);
+            if (accent != null) w.spawnParticle(accent, l, 2, 0.18, 0.18, 0.18, 0.02);
             for (Entity e : w.getNearbyEntities(l, radius, radius, radius)) {
                 if (valid(p, e)) hits.add((LivingEntity) e);
             }
@@ -170,7 +176,7 @@ final class Fx {
                     loc.add(step);
                     travelled += speed / 2;
                     World w = loc.getWorld();
-                    w.spawnParticle(particle, loc, 2, 0.05, 0.05, 0.05, 0, data);
+                    w.spawnParticle(particle, loc, 6, 0.15, 0.15, 0.15, 0, data);
                     if (!loc.getBlock().isPassable()) {
                         onImpact.accept(loc.clone().subtract(step), null);
                         cancel();
@@ -212,7 +218,7 @@ final class Fx {
         double len = way.length();
         Vector unit = way.clone().normalize();
         for (double t = 0; t < len; t += 0.5) {
-            from.getWorld().spawnParticle(trail, from.clone().add(unit.clone().multiply(t)).add(0, 1, 0), 3, 0.2, 0.3, 0.2, 0.01);
+            from.getWorld().spawnParticle(trail, from.clone().add(unit.clone().multiply(t)).add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.02);
         }
         p.teleport(dest);
         p.setFallDistance(0f);
