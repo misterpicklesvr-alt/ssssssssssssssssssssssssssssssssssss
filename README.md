@@ -15,8 +15,22 @@ Some powers also grant an infinite potion effect (no particles, re-applied autom
 
 Edit them in the `PASSIVES` map at the top of `Powers.java`.
 
+## Abilities
+| Power | Attack (F) | Damage | Movement / Utility (Sneak + F) | Type |
+|---|---|---|---|---|
+| Pyromancer | Inferno Orb | 3.5 hearts | Flame Dash | Dash with a blazing flame + lava trail |
+| Stormcaller | Skybolt | 4 hearts | Thunder Blink | **Teleport** 9 blocks, lightning at both ends |
+| Frostbinder | Glacier Spikes | 2.25 hearts (3 x 0.75) | Rime Glide | Speed boost, snowflake trail, freezes water |
+| Verdant | Thorn Lash | 2 hearts | Wildgrowth | **Healing** zone (4 hearts to you + regen to allies) |
+| Shadow | Nightfall Cleave | 3 hearts | Void Walk | **Teleport** 12 blocks in black smoke + invisibility |
+| Gale | Cyclone Burst | 1.5 hearts (big knockback) | Zephyr Lift | Launch straight up in a wind spiral |
+| Terra | Tremor Crush | 4.5 hearts | Bedrock Hide | 3 absorption hearts + Resistance |
+| Aqua | Tidal Lance | 2.5 hearts | Tidal Rush | Water dash + **heals 2 hearts** |
+| Vampire | Blood Siphon | 2.75 hearts (heals you 1.5) | Nocturne Swarm | Bat-swarm flight |
+| Lightbringer | Solar Lance | 3.75 hearts | Sunburst Mend | **Healing** burst (5 to you, 2 to allies) |
+
 ## Damage
-Every attack deals a **fixed 2.5 or 3 hearts** and ignores armor, armor toughness, protection enchants and Resistance (absorption hearts from Stone Skin still soak it). Mix: 3 hearts = Pyromancer, Frostbinder (3 shards x 1), Shadow, Terra, Lightbringer; 2.5 hearts = Stormcaller, Verdant, Gale, Aqua, Vampire. Edit values in `Powers.java`. Creative-mode players can't be hurt.
+Every attack deals a **fixed amount that is different for each power** (table above) and ignores armor, armor toughness, protection enchants and Resistance (absorption hearts from Bedrock Hide still soak it). Edit values in `Powers.java`. Creative-mode players can't be hurt.
 
 ## Cooldown HUD
 The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
@@ -45,7 +59,7 @@ Drop `CustomPowers-1.0.0.jar` into your server's `plugins/` folder (Paper or a P
 `mvn clean package` (needs JDK 21), jar ends up in `target/`.
 
 ## Notes
-- "Allies" for Bloom and Dawn Heal are any other nearby players (no team check).
+- "Allies" for Wildgrowth and Sunburst Mend are any other nearby players (no team check).
 - Movement distances for velocity-based abilities (dashes, leaps) are approximate. Tune the multipliers in `Powers.java`.
 - Abilities that fail (no target, blocked teleport) don't use up their cooldown.
 - Spigot is not supported (uses Paper's action bar API).

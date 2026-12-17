@@ -56,7 +56,7 @@ final class Fx {
 
     /**
      * Deals a FIXED amount of damage (in hearts) that ignores armour, armour toughness, enchantments
-     * and the Resistance effect. Only absorption hearts (Stone Skin) can soak it up.
+     * and the Resistance effect. Only absorption hearts (Bedrock Hide) can soak it up.
      * Lethal hits go through real damage so kill credit, drops and death messages still work.
      */
     static void damage(Player src, LivingEntity target, double hearts) {
