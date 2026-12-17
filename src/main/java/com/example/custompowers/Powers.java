@@ -143,7 +143,7 @@ final class Powers {
                 }),
                 new Ability("Flame Dash", 40, p -> {
                     // Keeps pushing you forward for 12 ticks instead of one single shove, so it goes much further
-                    Vector dash = p.getEyeLocation().getDirection().multiply(1.5);
+                    Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 12 ticks = ~14 blocks
                     dash.setY(Math.max(dash.getY() * 0.5, 0.1));
                     Fx.launch(p, dash);
                     Fx.noFall(p, 3);
