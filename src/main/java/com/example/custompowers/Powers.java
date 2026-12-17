@@ -142,9 +142,11 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Flame Dash", 40, p -> {
-                    Vector v = p.getEyeLocation().getDirection().multiply(1.8);
-                    v.setY(Math.max(v.getY() * 0.5, 0.2));
-                    Fx.launch(p, v);
+                    // Keeps pushing you forward for 12 ticks instead of one single shove, so it goes much further
+                    Vector dash = p.getEyeLocation().getDirection().multiply(1.5);
+                    dash.setY(Math.max(dash.getY() * 0.5, 0.1));
+                    Fx.launch(p, dash);
+                    Fx.noFall(p, 3);
                     Fx.effect(p, PotionEffectType.FIRE_RESISTANCE, 5, 0);
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.FLAME, start, 60, 0.4, 0.3, 0.4, 0.1);
@@ -152,6 +154,10 @@ final class Powers {
                     ring(start.clone().add(0, 0.2, 0), Particle.FLAME, 1.6, 20, null);
                     // Look: a thick blazing trail of flames, lava sparks and smoke behind you
                     repeat(p, 14, (t, l) -> {
+                        if (t < 12) {
+                            p.setVelocity(dash);
+                            p.setFallDistance(0f);
+                        }
                         Location c = l.clone().add(0, 0.6, 0);
                         l.getWorld().spawnParticle(Particle.FLAME, c, 25, 0.4, 0.4, 0.4, 0.03);
                         l.getWorld().spawnParticle(Particle.LAVA, c, 4, 0.4, 0.4, 0.4, 0);
@@ -435,11 +441,12 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Solid Stone", 50, p -> {
-                    p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 6.0)); // 3 hearts
+                    // 3 absorption hearts: Absorption II raises the cap to 8 HP, then we set exactly 6 HP (3 hearts).
+                    // The effect expires after 10 seconds and takes any leftover absorption with it.
+                    double before = p.getAbsorptionAmount();
+                    Fx.effect(p, PotionEffectType.ABSORPTION, 10, 1);
+                    p.setAbsorptionAmount(Math.max(before, 6.0));
                     Fx.effect(p, PotionEffectType.RESISTANCE, 6, 1); // Resistance II for 6 seconds, no slowness
-                    p.getServer().getScheduler().runTaskLater(CustomPowers.get(), () -> {
-                        if (p.isOnline()) p.setAbsorptionAmount(Math.max(0, p.getAbsorptionAmount() - 6.0));
-                    }, 200L);
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.BLOCK, start.clone().add(0, 1, 0), 80, 0.5, 0.9, 0.5, 0,
                             Material.STONE.createBlockData());
@@ -499,11 +506,9 @@ final class Powers {
                     LivingEntity t = Fx.target(p, 6);
                     if (t == null) return Fx.fail(p, "No target within 6 blocks");
                     Fx.damage(p, t, 2);
-                    // 2 absorption hearts (4 HP), they fade after 10 seconds if not used
-                    p.setAbsorptionAmount(Math.max(p.getAbsorptionAmount(), 4.0));
-                    p.getServer().getScheduler().runTaskLater(CustomPowers.get(), () -> {
-                        if (p.isOnline()) p.setAbsorptionAmount(Math.max(0, p.getAbsorptionAmount() - 4.0));
-                    }, 200L);
+                    // 2 absorption hearts (Absorption I = 4 HP). The real potion effect is needed: the game caps
+                    // absorption at 0 without it. It fades after 10 seconds if not used up.
+                    Fx.effect(p, PotionEffectType.ABSORPTION, 10, 0);
                     Location from = t.getLocation().add(0, 1, 0);
                     Vector way = p.getLocation().add(0, 1, 0).toVector().subtract(from.toVector());
                     double len = way.length();
