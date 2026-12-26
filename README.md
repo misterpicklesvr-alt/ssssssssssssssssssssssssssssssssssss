@@ -3,7 +3,18 @@
 10 custom powers, 2 abilities each:
 
 - **Offhand key** (F by default, whatever you've bound it to) = damage ability while locked onto a mob or player; otherwise it swaps items normally
-- **Sneak + offhand key** = movement / healing ability
+- **Sneak + offhand key** = movement / healing ability; while that ability is on cooldown it swaps items normally
+
+## Reroll Token
+Craft it, then right-click while holding it to roll a new power (never your current one). One token is used up per roll.
+
+```
+S D S      S = Netherite Scrap
+D N D      D = Diamond
+S D S      N = Netherite Ingot
+```
+
+Change the recipe in `RerollToken.java`.
 
 ## Passive effects (permanent)
 Some powers also grant an infinite potion effect (no particles, re-applied automatically if removed by milk or death; removed if the power is changed or cleared):

@@ -44,6 +44,9 @@ public final class CustomPowers extends JavaPlugin {
         instance = this;
         powerKey = new NamespacedKey(this, "power");
         getServer().getPluginManager().registerEvents(new PowerListener(this), this);
+        RerollToken reroll = new RerollToken(this);
+        reroll.registerRecipe();
+        getServer().getPluginManager().registerEvents(reroll, this);
         PowerCommand cmd = new PowerCommand(this);
         getCommand("power").setExecutor(cmd);
         getCommand("power").setTabCompleter(cmd);
@@ -162,6 +165,11 @@ public final class CustomPowers extends JavaPlugin {
                 .append(key.colorIfAbsent(NamedTextColor.WHITE)).append(Component.text(" "))
                 .append(Component.text(ability.name() + " ", NamedTextColor.WHITE))
                 .append(bar).append(Component.text(" ")).append(status);
+    }
+
+    public boolean onCooldown(Player p, Power power, int slot) {
+        return cooldowns.getOrDefault(p.getUniqueId(), Map.of())
+                .getOrDefault(power.id() + ":" + slot, 0L) > System.currentTimeMillis();
     }
 
     /** Handles cooldown checking and firing of an ability. slot = 1 (offhand key) or 2 (Sneak + offhand key). */

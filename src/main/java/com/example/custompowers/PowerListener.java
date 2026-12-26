@@ -29,7 +29,8 @@ public final class PowerListener implements Listener {
         if (plugin.rolling.contains(p.getUniqueId())) { e.setCancelled(true); return; }
 
         if (p.isSneaking()) {
-            e.setCancelled(true); // Sneak + F always casts the utility ability
+            if (plugin.onCooldown(p, power, 2)) return; // on cooldown: normal offhand swap
+            e.setCancelled(true); // Sneak + F casts the utility ability
             plugin.cast(p, power, 2, power.utility());
         } else if (Fx.target(p, 40) != null) {
             e.setCancelled(true); // locked onto a mob/player: F casts the attack

@@ -27,9 +27,16 @@ final class PowerRoll {
     private PowerRoll() {}
 
     static void start(CustomPowers plugin, Player player) {
+        start(plugin, player, null);
+    }
+
+    /** Rolls a power that is never {@code exclude} (null = any power). */
+    static void start(CustomPowers plugin, Player player, Power exclude) {
         List<Power> pool = new ArrayList<>(Powers.all());
         int n = pool.size();
-        Power chosen = pool.get(ThreadLocalRandom.current().nextInt(n));
+        List<Power> choices = new ArrayList<>(pool);
+        if (exclude != null) choices.removeIf(p -> p.id().equals(exclude.id()));
+        Power chosen = choices.get(ThreadLocalRandom.current().nextInt(choices.size()));
         plugin.setPower(player, chosen); // saved immediately -> persists across leave/rejoin
 
         UUID id = player.getUniqueId();
@@ -110,7 +117,7 @@ final class PowerRoll {
                 Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(3), Duration.ofMillis(750))));
         p.sendMessage(Component.text("You rolled ", NamedTextColor.GRAY)
                 .append(Component.text(chosen.displayName(), st.color(), TextDecoration.BOLD))
-                .append(Component.text("! This is your power for good. Use /power info.", NamedTextColor.GRAY)));
+                .append(Component.text("! Use /power info.", NamedTextColor.GRAY)));
         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         p.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1f, 1f);
         Location at = p.getLocation().add(0, 1, 0);
