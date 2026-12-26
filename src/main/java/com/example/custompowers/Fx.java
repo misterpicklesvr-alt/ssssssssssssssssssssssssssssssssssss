@@ -151,8 +151,8 @@ final class Fx {
         Location start = eye.clone().add(0, -0.3, 0);
         for (double d = 0.5; d <= len; d += 0.4) {
             Location l = start.clone().add(dir.clone().multiply(d));
-            w.spawnParticle(particle, l, 5, 0.12, 0.12, 0.12, 0, data);
-            if (accent != null) w.spawnParticle(accent, l, 2, 0.18, 0.18, 0.18, 0.02);
+            w.spawnParticle(particle, l, 1, 0.05, 0.05, 0.05, 0, data); // thin, so the attack shape stands out
+            if (accent != null) w.spawnParticle(accent, l, 1, 0.18, 0.18, 0.18, 0.02);
             for (Entity e : w.getNearbyEntities(l, radius, radius, radius)) {
                 if (valid(p, e)) hits.add((LivingEntity) e);
             }
@@ -179,6 +179,7 @@ final class Fx {
                     travelled += speed / 2;
                     World w = loc.getWorld();
                     w.spawnParticle(particle, loc, 6, 0.15, 0.15, 0.15, 0, data);
+                    Shapes.projectile(particle, loc, unit, travelled);
                     if (!loc.getBlock().isPassable()) {
                         onImpact.accept(loc.clone().subtract(step), null);
                         cancel();

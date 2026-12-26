@@ -199,9 +199,16 @@ public final class CustomPowers extends JavaPlugin {
             flash(p, Component.text(ability.name() + " ready in " + secs + "s", NamedTextColor.RED));
             return;
         }
+        if (slot == 1 && !Reach.canHit(p, power.id())) { // attacks need something in range; no cooldown used
+            flash(p, Component.text("No target in range", NamedTextColor.RED));
+            return;
+        }
+        org.bukkit.entity.LivingEntity aim = Fx.target(p, 40); // remembered before the hit can kill it
         boolean fired = ability.cast().run(p);
         if (fired) {
             Flair.cast(p, power.id(), slot);
+            if (slot == 1) Shapes.attack(p, power.id(), aim);
+            else Shapes.utility(p, power.id());
             map.put(key, now + ability.cooldownSeconds() * 1000L);
             PowerStyle st = PowerStyle.of(power.id());
             flash(p, Component.text(ability.name() + "!", st.color(), TextDecoration.BOLD));

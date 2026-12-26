@@ -126,27 +126,6 @@ final class Flair {
         }
     }
 
-    /** Rings that travel out along the look direction, one per tick. */
-    private static void tunnel(Player p, Particle particle, double length, double radius, Object data) {
-        Location eye = p.getEyeLocation();
-        org.bukkit.util.Vector dir = eye.getDirection();
-        org.bukkit.util.Vector side = dir.clone().crossProduct(new org.bukkit.util.Vector(0, 1, 0));
-        if (side.lengthSquared() < 1.0E-4) side = new org.bukkit.util.Vector(1, 0, 0);
-        org.bukkit.util.Vector a = side.normalize();
-        org.bukkit.util.Vector b = a.clone().crossProduct(dir).normalize();
-        var hit = p.getWorld().rayTraceBlocks(eye, dir, length, org.bukkit.FluidCollisionMode.NEVER, true);
-        double reach = hit == null ? length : hit.getHitPosition().distance(eye.toVector());
-        animate(p, (int) (reach / 1.5), (t, w, feet) -> {
-            Location c = eye.clone().add(dir.clone().multiply(1.5 * (t + 1)));
-            for (int i = 0; i < 18; i++) {
-                double an = i * Math.PI / 9 + t * 0.3;
-                Location o = c.clone().add(a.clone().multiply(Math.cos(an) * radius))
-                        .add(b.clone().multiply(Math.sin(an) * radius));
-                w.spawnParticle(particle, o, 1, 0, 0, 0, 0, data);
-            }
-        });
-    }
-
     /** One unique effect and sound accent for each of the 20 abilities. */
     private static void signature(Player p, String id, int slot, Particle.DustOptions dust) {
         World world = p.getWorld();
@@ -154,7 +133,6 @@ final class Flair {
         Location chest = here.clone().add(0, 1, 0);
         switch (id + ":" + slot) {
             case "pyromancer:1" -> { // flaming muzzle rings
-                tunnel(p, Particle.FLAME, 9, 0.9, null);
                 world.spawnParticle(Particle.LAVA, chest, 25, 0.5, 0.5, 0.5, 0);
                 play(p, Sound.ENTITY_GHAST_SHOOT, 0.6f, 0.8f, 0);
             }
@@ -174,7 +152,6 @@ final class Flair {
                 play(p, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 1f, 1.5f, 1);
             }
             case "frostbinder:1" -> {
-                tunnel(p, Particle.SNOWFLAKE, 12, 0.8, null);
                 play(p, Sound.BLOCK_GLASS_BREAK, 1f, 2f, 4);
             }
             case "frostbinder:2" -> { // snow trail and skating scrapes
@@ -184,7 +161,6 @@ final class Flair {
                 });
             }
             case "verdant:1" -> {
-                tunnel(p, Particle.COMPOSTER, 6, 0.7, null);
                 world.spawnParticle(Particle.CHERRY_LEAVES, chest, 40, 1, 0.8, 1, 0.05);
                 play(p, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.4f, 0);
             }
@@ -197,7 +173,6 @@ final class Flair {
                 });
             }
             case "shadow:1" -> {
-                tunnel(p, Particle.SQUID_INK, 5, 1.0, null);
                 play(p, Sound.ENTITY_PHANTOM_SWOOP, 1f, 0.6f, 0);
             }
             case "shadow:2" -> {
@@ -206,7 +181,6 @@ final class Flair {
                 play(p, Sound.BLOCK_PORTAL_TRIGGER, 0.3f, 1.8f, 0);
             }
             case "gale:1" -> {
-                tunnel(p, Particle.CLOUD, 7, 1.6, null);
                 world.spawnParticle(Particle.GUST, here.clone().add(here.getDirection().multiply(3)).add(0, 1, 0), 3, 1, 0.5, 1, 0);
             }
             case "gale:2" -> {
@@ -234,8 +208,6 @@ final class Flair {
                 play(p, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1f, 0.6f, 2);
             }
             case "aqua:1" -> {
-                tunnel(p, Particle.NAUTILUS, 8, 0.9, null);
-                tunnel(p, Particle.BUBBLE_POP, 8, 1.3, null);
                 play(p, Sound.ITEM_TRIDENT_THROW, 1f, 0.8f, 0);
             }
             case "aqua:2" -> {
@@ -253,7 +225,6 @@ final class Flair {
                 });
             }
             case "lightbringer:1" -> {
-                world.spawnParticle(Particle.END_ROD, chest, 100, 0.2, 0.2, 0.2, 0.6); // starburst
                 play(p, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 1.8f, 0);
             }
             case "lightbringer:2" -> { // halo and a rising dome of light
@@ -273,6 +244,7 @@ final class Flair {
         Theme th = theme(id);
         sounds(p, id, slot);
         signature(p, id, slot, new Particle.DustOptions(th.color(), 1.8f));
+        if (slot == 1) return; // attacks are drawn by Shapes, without a ring or spiral on top
         Particle.DustOptions dust = new Particle.DustOptions(th.color(), 1.4f);
         new BukkitRunnable() {
             int t = 0;
