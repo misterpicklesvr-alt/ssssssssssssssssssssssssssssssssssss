@@ -2,8 +2,9 @@
 
 10 custom powers, 2 abilities each:
 
-- **Offhand key** (F by default, whatever you've bound it to) = damage ability while locked onto a mob or player; otherwise it swaps items normally
-- **Sneak + offhand key** = movement / healing ability; while that ability is on cooldown it swaps items normally
+- **Offhand key** (F by default, whatever you've bound it to) = damage ability
+- **Sneak + offhand key** = movement / healing ability
+- While an ability is ready, its key casts it instead of swapping items. While it is on cooldown, the key swaps items normally
 
 ## Reroll Token
 Craft it, then right-click while holding it to roll a new power (never your current one). One token is used up per roll.

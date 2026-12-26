@@ -28,15 +28,12 @@ public final class PowerListener implements Listener {
         if (p.getGameMode() == GameMode.SPECTATOR) return;
         if (plugin.rolling.contains(p.getUniqueId())) { e.setCancelled(true); return; }
 
-        if (p.isSneaking()) {
-            if (plugin.onCooldown(p, power, 2)) return; // on cooldown: normal offhand swap
-            e.setCancelled(true); // Sneak + F casts the utility ability
-            plugin.cast(p, power, 2, power.utility());
-        } else if (Fx.target(p, 40) != null) {
-            e.setCancelled(true); // locked onto a mob/player: F casts the attack
-            plugin.cast(p, power, 1, power.damage());
-        }
-        // otherwise: normal offhand swap
+        // F = attack, Sneak + F = utility. A ready ability blocks the swap and casts.
+        int slot = p.isSneaking() ? 2 : 1;
+        if (plugin.onCooldown(p, power, slot)) return; // on cooldown: normal offhand swap
+
+        e.setCancelled(true);
+        plugin.cast(p, power, slot, slot == 2 ? power.utility() : power.damage());
     }
 
     @EventHandler(ignoreCancelled = true)
