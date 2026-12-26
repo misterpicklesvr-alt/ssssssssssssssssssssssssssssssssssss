@@ -48,8 +48,8 @@ public final class CustomPowers extends JavaPlugin {
         reroll.registerRecipe();
         getServer().getPluginManager().registerEvents(reroll, this);
         PowerCommand cmd = new PowerCommand(this);
-        getCommand("power").setExecutor(cmd);
-        getCommand("power").setTabCompleter(cmd);
+        getCommand("dusk").setExecutor(cmd);
+        getCommand("dusk").setTabCompleter(cmd);
         // Keeps permanent passive effects applied (re-applies after milk, death, etc.).
         new BukkitRunnable() {
             @Override public void run() {
@@ -185,6 +185,7 @@ public final class CustomPowers extends JavaPlugin {
         }
         boolean fired = ability.cast().run(p);
         if (fired) {
+            Flair.cast(p, power.id(), slot);
             map.put(key, now + ability.cooldownSeconds() * 1000L);
             PowerStyle st = PowerStyle.of(power.id());
             flash(p, Component.text(ability.name() + "!", st.color(), TextDecoration.BOLD));

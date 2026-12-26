@@ -63,6 +63,8 @@ final class Fx {
         if (target.isDead() || !target.isValid()) return;
         if (target instanceof Player pl && pl.getGameMode() == GameMode.CREATIVE) return;
 
+        Flair.impact(src, target);
+
         double amount = hearts * 2.0;
         double absorb = target.getAbsorptionAmount();
         double health = target.getHealth();

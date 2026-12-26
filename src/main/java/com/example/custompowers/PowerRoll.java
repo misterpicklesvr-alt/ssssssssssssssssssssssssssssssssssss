@@ -117,7 +117,7 @@ final class PowerRoll {
                 Title.Times.times(Duration.ofMillis(100), Duration.ofSeconds(3), Duration.ofMillis(750))));
         p.sendMessage(Component.text("You rolled ", NamedTextColor.GRAY)
                 .append(Component.text(chosen.displayName(), st.color(), TextDecoration.BOLD))
-                .append(Component.text("! Use /power info.", NamedTextColor.GRAY)));
+                .append(Component.text("! Use /dusk info.", NamedTextColor.GRAY)));
         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         p.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1f, 1f);
         Location at = p.getLocation().add(0, 1, 0);

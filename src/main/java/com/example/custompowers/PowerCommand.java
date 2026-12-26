@@ -40,7 +40,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            msg(sender, "Usage: /power <list|info|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
+            msg(sender, "Usage: /dusk <list|info|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -51,7 +51,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 Power p = plugin.powerOf(self);
-                if (p == null) msg(sender, "You have no power. Ask an admin or see /power list.", NamedTextColor.YELLOW);
+                if (p == null) msg(sender, "You have no power. Ask an admin or see /dusk list.", NamedTextColor.YELLOW);
                 else describe(sender, p);
             }
             case "set" -> {
@@ -60,19 +60,19 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (args.length < 2) {
-                    msg(sender, "Usage: /power set <power> [player]", NamedTextColor.YELLOW);
+                    msg(sender, "Usage: /dusk set <power> [player]", NamedTextColor.YELLOW);
                     return true;
                 }
                 Power power = Powers.get(args[1]);
                 if (power == null) {
-                    msg(sender, "Unknown power. Use /power list.", NamedTextColor.RED);
+                    msg(sender, "Unknown power. Use /dusk list.", NamedTextColor.RED);
                     return true;
                 }
                 Player target = resolveTarget(sender, args, 2);
                 if (target == null) return true;
                 plugin.setPower(target, power);
                 msg(sender, target.getName() + " is now a " + power.displayName() + ".", NamedTextColor.GREEN);
-                if (!target.equals(sender)) msg(target, "You are now a " + power.displayName() + "! Use /power info.", NamedTextColor.GREEN);
+                if (!target.equals(sender)) msg(target, "You are now a " + power.displayName() + "! Use /dusk info.", NamedTextColor.GREEN);
             }
             case "clear" -> {
                 if (!sender.hasPermission("custompowers.admin")) {

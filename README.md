@@ -48,13 +48,13 @@ Every attack deals a **fixed amount between 1.5 and 3 hearts, different for each
 The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
 
 ## Power roll
-Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/power clear` removes it (they will re-roll next join); `/power set` changes it.
+Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
 
 ## Commands
-- `/power list` – show all powers and cooldowns
-- `/power info` – show your power
-- `/power set <power> [player]` – admin only (`custompowers.admin`, OP by default)
-- `/power clear [player]` – admin only
+- `/dusk list` – show all powers and cooldowns
+- `/dusk info` – show your power
+- `/dusk set <power> [player]` – admin only (`custompowers.admin`, OP by default)
+- `/dusk clear [player]` – admin only
 
 Power ids: pyromancer, stormcaller, frostbinder, verdant, shadow, gale, terra, aqua, vampire, lightbringer
 

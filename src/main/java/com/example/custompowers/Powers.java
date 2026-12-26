@@ -482,24 +482,56 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Tidal Rush", 40, p -> {
-                    Vector v = p.getEyeLocation().getDirection().multiply(2.0);
-                    v.setY(Math.max(v.getY() * 0.6, 0.2));
-                    Fx.launch(p, v);
+                    // A long riptide surge you can steer by looking around. Faster in water or rain.
                     Fx.heal(p, 2); // dash + 2 hearts of healing
-                    Fx.noFall(p, 5); // no fall damage after the dash
+                    Fx.noFall(p, 6); // no fall damage after the dash
                     Fx.effect(p, PotionEffectType.WATER_BREATHING, 10, 0);
+                    Fx.effect(p, PotionEffectType.DOLPHINS_GRACE, 6, 0);
                     Location start = p.getLocation();
-                    start.getWorld().spawnParticle(Particle.SPLASH, start, 80, 0.5, 0.4, 0.5, 0.15);
-                    ring(start.clone().add(0, 0.3, 0), Particle.SPLASH, 1.8, 24, null);
+                    start.getWorld().spawnParticle(Particle.SPLASH, start, 150, 0.8, 0.4, 0.8, 0.3);
+                    ring(start.clone().add(0, 0.3, 0), Particle.SPLASH, 2.2, 36, null);
                     p.getWorld().spawnParticle(Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.3, 0.2, 0.3, 0);
-                    // Look: a streaming wave of splashes, blue water dust and bubbles
-                    repeat(p, 14, (t, l) -> {
+                    p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1f, 1f);
+                    Set<UUID> alreadyHit = new HashSet<>();
+                    repeat(p, 20, (t, l) -> {
+                        boolean wet = p.isInWater() || p.isInRain();
+                        Vector dir = p.getEyeLocation().getDirection();
+                        Vector v = dir.clone().multiply(wet ? 1.6 : 1.15);
+                        if (!wet) v.setY(Math.max(-0.4, Math.min(v.getY(), 0.6))); // no endless flying on dry land
+                        Fx.launch(p, v);
+                        // Look: two streams of water corkscrewing around your path
                         Location c = l.clone().add(0, 0.9, 0);
-                        l.getWorld().spawnParticle(Particle.SPLASH, c, 25, 0.5, 0.5, 0.5, 0.1);
+                        Vector side = dir.clone().crossProduct(new Vector(0, 1, 0));
+                        if (side.lengthSquared() < 1.0E-4) side = new Vector(1, 0, 0);
+                        side.normalize();
+                        Vector up = side.clone().crossProduct(dir).normalize();
+                        for (int k = 0; k < 2; k++) {
+                            double a = t * 0.9 + k * Math.PI;
+                            Location o = c.clone().add(side.clone().multiply(Math.cos(a) * 1.1))
+                                    .add(up.clone().multiply(Math.sin(a) * 1.1));
+                            l.getWorld().spawnParticle(Particle.DUST, o, 6, 0.08, 0.08, 0.08, 0, dust(40, 130, 255, 1.8f));
+                            l.getWorld().spawnParticle(Particle.FALLING_WATER, o, 5, 0.1, 0.1, 0.1, 0);
+                        }
+                        l.getWorld().spawnParticle(Particle.SPLASH, c, 30, 0.5, 0.5, 0.5, 0.1);
                         l.getWorld().spawnParticle(Particle.BUBBLE_POP, c, 8, 0.5, 0.6, 0.5, 0.02);
-                        l.getWorld().spawnParticle(Particle.DUST, c, 6, 0.5, 0.5, 0.5, 0, dust(40, 130, 255, 1.8f));
+                        if (t % 5 == 0) l.getWorld().playSound(l, Sound.ENTITY_PLAYER_SPLASH, 0.7f, 1.4f);
+                        // Anything you surge through takes 1 heart and gets thrown aside, once per dash
+                        for (Entity e : p.getNearbyEntities(1.8, 1.8, 1.8)) {
+                            if (Fx.valid(p, e) && alreadyHit.add(e.getUniqueId())) {
+                                LivingEntity le = (LivingEntity) e;
+                                Fx.damage(p, le, 1);
+                                Vector away = Fx.flat(le.getLocation().toVector().subtract(p.getLocation().toVector()));
+                                le.setVelocity(away.multiply(0.9).setY(0.5));
+                            }
+                        }
+                        if (t == 19) { // finishing splash
+                            p.setVelocity(v.multiply(0.35));
+                            ring(l.clone().add(0, 0.3, 0), Particle.SPLASH, 1.5, 24, null);
+                            ring(l.clone().add(0, 0.3, 0), Particle.BUBBLE_POP, 2.5, 36, null);
+                            l.getWorld().spawnParticle(Particle.SPLASH, l, 150, 1, 0.5, 1, 0.3);
+                            l.getWorld().playSound(l, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1f, 0.9f);
+                        }
                     });
-                    p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 1f, 1f);
                     return true;
                 }));
     }

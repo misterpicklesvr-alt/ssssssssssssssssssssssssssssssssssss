@@ -4,10 +4,9 @@ main: com.example.custompowers.CustomPowers
 api-version: '1.21'
 description: 10 custom powers with 2 abilities each (offhand key and Sneak + offhand key).
 commands:
-  power:
+  dusk:
     description: View or set your power
-    usage: /power <list|info|set|clear>
-    aliases: [powers]
+    usage: /dusk <list|info|set|clear>
 permissions:
   custompowers.admin:
     description: Allows setting and clearing powers
