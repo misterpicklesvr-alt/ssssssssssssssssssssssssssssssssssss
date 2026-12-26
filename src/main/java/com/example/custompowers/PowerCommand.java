@@ -25,10 +25,11 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
         s.sendMessage(Component.text(text, color));
     }
 
-    private static void describe(CommandSender s, Power p) {
+    private void describe(CommandSender s, Power p) {
+        boolean keys = !(s instanceof Player viewer) || plugin.showsKeys(viewer);
         msg(s, p.displayName(), NamedTextColor.GOLD);
-        msg(s, "  [Offhand key] " + p.damage().name() + " (" + p.damage().cooldownSeconds() + "s cooldown)", NamedTextColor.RED);
-        msg(s, "  [Sneak + Offhand key] " + p.utility().name() + " (" + p.utility().cooldownSeconds() + "s cooldown)", NamedTextColor.AQUA);
+        msg(s, (keys ? "  [Offhand key] " : "  ") + p.damage().name() + " (" + p.damage().cooldownSeconds() + "s cooldown)", NamedTextColor.RED);
+        msg(s, (keys ? "  [Sneak + Offhand key] " : "  ") + p.utility().name() + " (" + p.utility().cooldownSeconds() + "s cooldown)", NamedTextColor.AQUA);
         List<Powers.Passive> passives = Powers.passives(p.id());
         if (!passives.isEmpty()) {
             StringBuilder sb = new StringBuilder("  [Passive] ");
@@ -40,7 +41,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            msg(sender, "Usage: /dusk <list|info|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
+            msg(sender, "Usage: /dusk <list|info|offhandkey|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -53,6 +54,15 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
                 Power p = plugin.powerOf(self);
                 if (p == null) msg(sender, "You have no power. Ask an admin or see /dusk list.", NamedTextColor.YELLOW);
                 else describe(sender, p);
+            }
+            case "offhandkey" -> {
+                if (!(sender instanceof Player self)) {
+                    msg(sender, "Only players can use this.", NamedTextColor.RED);
+                    return true;
+                }
+                boolean show = plugin.toggleKeys(self);
+                msg(sender, "Offhand key labels " + (show ? "shown." : "hidden. Use /dusk offhandkey to show them again."),
+                        NamedTextColor.GREEN);
             }
             case "set" -> {
                 if (!sender.hasPermission("custompowers.admin")) {
@@ -104,7 +114,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("list", "info", "set", "clear"));
+            out.addAll(List.of("list", "info", "offhandkey", "set", "clear"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             Powers.all().forEach(p -> out.add(p.id()));
         } else if ((args.length == 3 && args[0].equalsIgnoreCase("set"))

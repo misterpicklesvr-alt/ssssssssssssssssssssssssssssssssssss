@@ -53,6 +53,7 @@ Anyone with no saved power (new players, or anyone who has never had one) gets a
 ## Commands
 - `/dusk list` – show all powers and cooldowns
 - `/dusk info` – show your power
+- `/dusk offhandkey` – hide or show the offhand key labels (just for you)
 - `/dusk set <power> [player]` – admin only (`custompowers.admin`, OP by default)
 - `/dusk clear [player]` – admin only
 

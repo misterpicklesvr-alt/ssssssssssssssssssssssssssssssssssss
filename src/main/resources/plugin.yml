@@ -6,7 +6,7 @@ description: 10 custom powers with 2 abilities each (offhand key and Sneak + off
 commands:
   dusk:
     description: View or set your power
-    usage: /dusk <list|info|set|clear>
+    usage: /dusk <list|info|offhandkey|set|clear>
 permissions:
   custompowers.admin:
     description: Allows setting and clearing powers

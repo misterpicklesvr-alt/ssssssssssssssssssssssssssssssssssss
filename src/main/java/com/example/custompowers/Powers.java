@@ -486,7 +486,6 @@ final class Powers {
                     Fx.heal(p, 2); // dash + 2 hearts of healing
                     Fx.noFall(p, 6); // no fall damage after the dash
                     Fx.effect(p, PotionEffectType.WATER_BREATHING, 10, 0);
-                    Fx.effect(p, PotionEffectType.DOLPHINS_GRACE, 6, 0);
                     Location start = p.getLocation();
                     start.getWorld().spawnParticle(Particle.SPLASH, start, 150, 0.8, 0.4, 0.8, 0.3);
                     ring(start.clone().add(0, 0.3, 0), Particle.SPLASH, 2.2, 36, null);
@@ -618,13 +617,23 @@ final class Powers {
     private static Power lightbringer() {
         return new Power("lightbringer", "Lightbringer",
                 new Ability("Solar Beam", 45, p -> {
-                    for (LivingEntity le : Fx.line(p, 15, 0.8, Particle.DUST, dust(255, 220, 60, 2.4f), Particle.END_ROD)) {
+                    // Hits everything in every direction within 8 blocks (walls still block it)
+                    double radius = 8;
+                    for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
+                        if (!Fx.valid(p, e)) continue;
+                        LivingEntity le = (LivingEntity) e;
+                        if (le.getLocation().distanceSquared(p.getLocation()) > radius * radius || !p.hasLineOfSight(le)) continue;
                         Fx.damage(p, le, 2.65);
                         le.getWorld().spawnParticle(Particle.END_ROD, le.getLocation().add(0, 1, 0), 50, 0.5, 0.8, 0.5, 0.15);
                         le.getWorld().spawnParticle(Particle.FLAME, le.getLocation().add(0, 1, 0), 20, 0.4, 0.6, 0.4, 0.05);
                     }
-                    Location eye = p.getEyeLocation();
-                    ring(eye.clone().add(eye.getDirection().multiply(1.2)), Particle.END_ROD, 0.6, 12, null);
+                    // Look: a ring of light racing outward to the edge of the blast
+                    Location centre = p.getLocation().add(0, 1, 0);
+                    repeat(p, 8, (t, l) -> {
+                        ring(centre, Particle.END_ROD, t + 1, 16 + t * 8, null);
+                        ring(centre, Particle.DUST, t + 1, 16 + t * 8, dust(255, 220, 60, 2.4f));
+                    });
+                    column(p.getLocation(), Particle.END_ROD, 5, 5, 0.3, null);
                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.8f);
                     return true;
                 }),

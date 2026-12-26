@@ -253,7 +253,7 @@ final class Flair {
                 });
             }
             case "lightbringer:1" -> {
-                tunnel(p, Particle.END_ROD, 15, 0.9, null);
+                world.spawnParticle(Particle.END_ROD, chest, 100, 0.2, 0.2, 0.2, 0.6); // starburst
                 play(p, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 1.8f, 0);
             }
             case "lightbringer:2" -> { // halo and a rising dome of light

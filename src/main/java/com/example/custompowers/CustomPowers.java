@@ -74,6 +74,20 @@ public final class CustomPowers extends JavaPlugin {
         getLogger().info("Loaded " + Powers.all().size() + " powers.");
     }
 
+    /** Whether this player wants to see the key labels (saved on the player; on by default). */
+    public boolean showsKeys(Player p) {
+        return !p.getPersistentDataContainer().has(new NamespacedKey(this, "hide_keys"), PersistentDataType.BYTE);
+    }
+
+    /** Flips the key labels on or off and returns the new setting. */
+    public boolean toggleKeys(Player p) {
+        NamespacedKey key = new NamespacedKey(this, "hide_keys");
+        boolean show = !showsKeys(p);
+        if (show) p.getPersistentDataContainer().remove(key);
+        else p.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        return show;
+    }
+
     public Power powerOf(Player p) {
         String id = p.getPersistentDataContainer().get(powerKey, PersistentDataType.STRING);
         return id == null ? null : Powers.get(id);
@@ -162,7 +176,9 @@ public final class CustomPowers extends JavaPlugin {
                 : Component.text(((remaining + 999) / 1000) + "s", NamedTextColor.GRAY);
 
         return Component.text(icon + " ", st.color(), TextDecoration.BOLD)
-                .append(key.colorIfAbsent(NamedTextColor.WHITE)).append(Component.text(" "))
+                .append(showsKeys(player)
+                        ? key.colorIfAbsent(NamedTextColor.WHITE).append(Component.text(" "))
+                        : Component.empty())
                 .append(Component.text(ability.name() + " ", NamedTextColor.WHITE))
                 .append(bar).append(Component.text(" ")).append(status);
     }
