@@ -203,7 +203,7 @@ public final class CustomPowers extends JavaPlugin {
             flash(p, Component.text("No target in range", NamedTextColor.RED));
             return;
         }
-        org.bukkit.entity.LivingEntity aim = Fx.target(p, 40); // remembered before the hit can kill it
+        org.bukkit.entity.LivingEntity aim = Reach.pick(p, power.id().equals("vampire") ? 6 : 20); // remembered before the hit can kill it
         boolean fired = ability.cast().run(p);
         if (fired) {
             Flair.cast(p, power.id(), slot);

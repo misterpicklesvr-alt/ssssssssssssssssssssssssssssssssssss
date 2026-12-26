@@ -15,6 +15,7 @@ final class Reach {
     private Reach() {}
 
     static boolean canHit(Player p, String id) {
+        if (nearest(p, 7) != null) return true; // anyone within 7 blocks unlocks the attack
         return switch (id) {
             case "pyromancer" -> aimed(p, 40);
             case "stormcaller", "frostbinder" -> aimed(p, 20);
@@ -27,6 +28,26 @@ final class Reach {
             case "lightbringer" -> around(p, 8);
             default -> true;
         };
+    }
+
+    /** Closest thing within the radius that can be damaged and isn't behind a wall, or null. */
+    static LivingEntity nearest(Player p, double radius) {
+        LivingEntity best = null;
+        double bestDistance = radius * radius;
+        for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
+            double d = e.getLocation().distanceSquared(p.getLocation());
+            if (d <= bestDistance && hittable(p, e) && p.hasLineOfSight(e)) {
+                best = (LivingEntity) e;
+                bestDistance = d;
+            }
+        }
+        return best;
+    }
+
+    /** What's in the crosshair, otherwise the closest thing within 7 blocks. */
+    static LivingEntity pick(Player p, double range) {
+        LivingEntity t = Fx.target(p, range);
+        return t != null ? t : nearest(p, 7);
     }
 
     private static boolean hittable(Player p, Entity e) {

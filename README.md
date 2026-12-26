@@ -4,7 +4,7 @@
 
 - **Offhand key** (F by default, whatever you've bound it to) = damage ability
 - **Sneak + offhand key** = movement / healing ability
-- The damage ability only fires when something is in range to be hit
+- The damage ability fires when something is within 7 blocks, or is in range of the attack itself
 - While an ability is ready, its key casts it instead of swapping items. While it is on cooldown, the key swaps items normally
 
 ## Reroll Token

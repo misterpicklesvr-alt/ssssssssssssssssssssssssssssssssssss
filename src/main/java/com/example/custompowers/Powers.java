@@ -172,7 +172,7 @@ final class Powers {
     private static Power stormcaller() {
         return new Power("stormcaller", "Stormcaller",
                 new Ability("Skybolt", 45, p -> {
-                    LivingEntity t = Fx.target(p, 20);
+                    LivingEntity t = Reach.pick(p, 20);
                     if (t == null) return Fx.fail(p, "No target in sight");
                     World w = t.getWorld();
                     Location tl = t.getLocation();
@@ -539,8 +539,8 @@ final class Powers {
     private static Power vampire() {
         return new Power("vampire", "Vampire",
                 new Ability("Blood Siphon", 45, p -> {
-                    LivingEntity t = Fx.target(p, 6);
-                    if (t == null) return Fx.fail(p, "No target within 6 blocks");
+                    LivingEntity t = Reach.pick(p, 6);
+                    if (t == null) return Fx.fail(p, "No target within 7 blocks");
                     Fx.damage(p, t, 2);
                     // 2 absorption hearts (Absorption I = 4 HP). The real potion effect is needed: the game caps
                     // absorption at 0 without it. It fades after 10 seconds if not used up.
