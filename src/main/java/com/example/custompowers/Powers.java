@@ -284,9 +284,6 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Wildgrowth", 50, p -> {
-                    for (Player ally : Fx.nearbyPlayers(p, 5)) {
-                        Fx.effect(ally, PotionEffectType.REGENERATION, 5, 0);
-                    }
                     new BukkitRunnable() {
                         int pulses = 0;
 
@@ -639,11 +636,6 @@ final class Powers {
                 }),
                 new Ability("Shine", 50, p -> {
                     Fx.heal(p, 5);
-                    for (Player ally : Fx.nearbyPlayers(p, 6)) {
-                        Fx.heal(ally, 2);
-                        ally.getWorld().spawnParticle(Particle.HEART, ally.getLocation().add(0, 2, 0), 8, 0.4, 0.3, 0.4, 0);
-                        ally.getWorld().spawnParticle(Particle.END_ROD, ally.getLocation().add(0, 1, 0), 25, 0.4, 0.8, 0.4, 0.05);
-                    }
                     Location c = p.getLocation();
                     p.getWorld().spawnParticle(Particle.END_ROD, c.clone().add(0, 1, 0), 80, 0.5, 0.9, 0.5, 0.1);
                     p.getWorld().spawnParticle(Particle.HEART, c.clone().add(0, 2, 0), 8, 0.4, 0.3, 0.4, 0);

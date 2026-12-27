@@ -32,13 +32,13 @@ Edit them in the `PASSIVES` map at the top of `Powers.java`.
 | Power | Attack (F) | Damage | Movement / Utility (Sneak + F) | Type |
 |---|---|---|---|---|
 | Gale | Cyclone Burst | 1.5 hearts (big knockback) | Ascend | Launch straight up in a wind spiral |
-| Verdant | Thorn Lash | 1.65 hearts | Wildgrowth | **Healing** zone (4 hearts to you + regen to allies) |
+| Verdant | Thorn Lash | 1.65 hearts | Wildgrowth | **Healing** zone (4 hearts, only you) |
 | Aqua | Tidal Lance | 1.8 hearts | Tidal Rush | Water dash + **heals 2 hearts** |
 | Vampire | Blood Siphon | 2 hearts | Bat Form | Bat-swarm flight (Blood Siphon also gives you 2 absorption hearts) |
 | Frostbinder | Glacier Spikes | 2.1 hearts (3 x 0.7) | Ice Skate | Speed boost, snowflake trail, freezes water |
 | Shadow | Shadow Slash | 2.3 hearts | Void Walk | **Teleport** 12 blocks in black smoke + invisibility |
 | Pyromancer | Inferno Orb | 2.5 hearts | Flame Dash | Dash with a blazing flame + lava trail |
-| Lightbringer | Solar Beam | 2.65 hearts | Shine | **Healing** burst (5 to you, 2 to allies) |
+| Lightbringer | Solar Beam | 2.65 hearts | Shine | **Healing** burst (5 hearts, only you) |
 | Stormcaller | Skybolt | 2.75 hearts | Thunder Blink | **Teleport** 9 blocks, lightning at both ends |
 | Terra | Tremor Crush | 3 hearts | Solid Stone | 3 absorption hearts + Resistance II for 6 seconds (no slowness) |
 
@@ -52,6 +52,7 @@ The action bar shows each ability with an icon, the key *you* have bound (it ada
 Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
 
 ## Commands
+- `/dusk` or `/dusk gui` – open the menu
 - `/dusk list` – show all powers and cooldowns
 - `/dusk info` – show your power
 - `/dusk offhandkey` – hide or show the offhand key labels (just for you)

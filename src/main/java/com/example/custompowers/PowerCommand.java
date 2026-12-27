@@ -17,8 +17,12 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
 
     private final CustomPowers plugin;
 
+    private final PowerGui gui;
+
     public PowerCommand(CustomPowers plugin) {
         this.plugin = plugin;
+        this.gui = new PowerGui(plugin);
+        plugin.getServer().getPluginManager().registerEvents(gui, plugin);
     }
 
     private static void msg(CommandSender s, String text, NamedTextColor color) {
@@ -40,8 +44,12 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (sender instanceof Player viewer && (args.length == 0 || args[0].equalsIgnoreCase("gui"))) {
+            gui.open(viewer);
+            return true;
+        }
         if (args.length == 0) {
-            msg(sender, "Usage: /dusk <list|info|offhandkey|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
+            msg(sender, "Usage: /dusk <gui|list|info|offhandkey|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -114,7 +122,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("list", "info", "offhandkey", "set", "clear"));
+            out.addAll(List.of("gui", "list", "info", "offhandkey", "set", "clear"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             Powers.all().forEach(p -> out.add(p.id()));
         } else if ((args.length == 3 && args[0].equalsIgnoreCase("set"))
