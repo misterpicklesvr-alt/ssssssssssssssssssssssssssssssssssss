@@ -3,6 +3,7 @@ package com.example.custompowers;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public final class PowerCommand implements CommandExecutor, TabCompleter {
 
@@ -49,7 +51,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0) {
-            msg(sender, "Usage: /dusk <gui|list|info|offhandkey|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
+            msg(sender, "Usage: /dusk <gui|list|info|offhandkey|trust <player>|untrust <player>|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -71,6 +73,36 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
                 boolean show = plugin.toggleKeys(self);
                 msg(sender, "Offhand key labels " + (show ? "shown." : "hidden. Use /dusk offhandkey to show them again."),
                         NamedTextColor.GREEN);
+            }
+            case "trust", "untrust" -> {
+                if (!(sender instanceof Player self)) {
+                    msg(sender, "Only players can use this.", NamedTextColor.RED);
+                    return true;
+                }
+                boolean trust = args[0].equalsIgnoreCase("trust");
+                if (args.length < 2) {
+                    List<String> names = new ArrayList<>();
+                    plugin.trusted(self).forEach(id -> names.add(nameOf(id)));
+                    msg(self, "Trusted: " + (names.isEmpty() ? "nobody" : String.join(", ", names)), NamedTextColor.AQUA);
+                    msg(self, "Usage: /dusk " + (trust ? "trust" : "untrust") + " <player>", NamedTextColor.YELLOW);
+                    return true;
+                }
+                // untrust also works on players who are offline
+                OfflinePlayer other = trust ? Bukkit.getPlayerExact(args[1]) : Bukkit.getOfflinePlayerIfCached(args[1]);
+                if (other == null) {
+                    msg(self, "Player not found.", NamedTextColor.RED);
+                } else if (other.getUniqueId().equals(self.getUniqueId())) {
+                    msg(self, "That's you.", NamedTextColor.RED);
+                } else if (!plugin.setTrusted(self, other.getUniqueId(), trust)) {
+                    msg(self, trust ? "You already trust them." : "You don't trust them.", NamedTextColor.YELLOW);
+                } else {
+                    msg(self, (trust ? "You now trust " : "You no longer trust ") + args[1] + ".", NamedTextColor.GREEN);
+                    if (other.getPlayer() != null) {
+                        msg(other.getPlayer(), self.getName() + (trust
+                                ? " trusts you. Their abilities can't hurt you, and their healing reaches you."
+                                : " no longer trusts you."), trust ? NamedTextColor.GREEN : NamedTextColor.YELLOW);
+                    }
+                }
             }
             case "set" -> {
                 if (!sender.hasPermission("custompowers.admin")) {
@@ -107,6 +139,11 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private static String nameOf(UUID id) {
+        String name = Bukkit.getOfflinePlayer(id).getName();
+        return name == null ? id.toString() : name;
+    }
+
     private Player resolveTarget(CommandSender sender, String[] args, int idx) {
         if (args.length > idx) {
             Player t = Bukkit.getPlayerExact(args[idx]);
@@ -122,10 +159,11 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("gui", "list", "info", "offhandkey", "set", "clear"));
+            out.addAll(List.of("gui", "list", "info", "offhandkey", "trust", "untrust", "set", "clear"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             Powers.all().forEach(p -> out.add(p.id()));
         } else if ((args.length == 3 && args[0].equalsIgnoreCase("set"))
+                || (args.length == 2 && (args[0].equalsIgnoreCase("trust") || args[0].equalsIgnoreCase("untrust")))
                 || (args.length == 2 && args[0].equalsIgnoreCase("clear"))) {
             Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName()));
         }

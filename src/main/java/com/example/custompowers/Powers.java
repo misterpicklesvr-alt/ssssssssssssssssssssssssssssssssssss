@@ -284,6 +284,10 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Wildgrowth", 50, p -> {
+                    for (Player friend : Fx.trustedNearby(p, 5)) {
+                        Fx.effect(friend, PotionEffectType.REGENERATION, 5, 0);
+                        friend.getWorld().spawnParticle(Particle.HEART, friend.getLocation().add(0, 2, 0), 5, 0.4, 0.2, 0.4, 0);
+                    }
                     new BukkitRunnable() {
                         int pulses = 0;
 
@@ -511,6 +515,13 @@ final class Powers {
                         l.getWorld().spawnParticle(Particle.SPLASH, c, 30, 0.5, 0.5, 0.5, 0.1);
                         l.getWorld().spawnParticle(Particle.BUBBLE_POP, c, 8, 0.5, 0.6, 0.5, 0.02);
                         if (t % 5 == 0) l.getWorld().playSound(l, Sound.ENTITY_PLAYER_SPLASH, 0.7f, 1.4f);
+                        // Trusted players you surge past get 2 hearts of healing, once per dash
+                        for (Player friend : Fx.trustedNearby(p, 1.8)) {
+                            if (alreadyHit.add(friend.getUniqueId())) {
+                                Fx.heal(friend, 2);
+                                friend.getWorld().spawnParticle(Particle.HEART, friend.getLocation().add(0, 2, 0), 5, 0.3, 0.2, 0.3, 0);
+                            }
+                        }
                         // Anything you surge through takes 1 heart and gets thrown aside, once per dash
                         for (Entity e : p.getNearbyEntities(1.8, 1.8, 1.8)) {
                             if (Fx.valid(p, e) && alreadyHit.add(e.getUniqueId())) {
@@ -636,6 +647,10 @@ final class Powers {
                 }),
                 new Ability("Shine", 50, p -> {
                     Fx.heal(p, 5);
+                    for (Player friend : Fx.trustedNearby(p, 6)) {
+                        Fx.heal(friend, 2);
+                        friend.getWorld().spawnParticle(Particle.HEART, friend.getLocation().add(0, 2, 0), 8, 0.4, 0.3, 0.4, 0);
+                    }
                     Location c = p.getLocation();
                     p.getWorld().spawnParticle(Particle.END_ROD, c.clone().add(0, 1, 0), 80, 0.5, 0.9, 0.5, 0.1);
                     p.getWorld().spawnParticle(Particle.HEART, c.clone().add(0, 2, 0), 8, 0.4, 0.3, 0.4, 0);

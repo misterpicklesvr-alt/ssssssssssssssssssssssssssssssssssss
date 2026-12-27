@@ -56,6 +56,7 @@ Anyone with no saved power (new players, or anyone who has never had one) gets a
 - `/dusk list` – show all powers and cooldowns
 - `/dusk info` – show your power
 - `/dusk offhandkey` – hide or show the offhand key labels (just for you)
+- `/dusk trust <player>` / `/dusk untrust <player>` – your abilities can't hurt trusted players, and your healing reaches them (one-way; `/dusk trust` alone lists them)
 - `/dusk set <power> [player]` – admin only (`custompowers.admin`, OP by default)
 - `/dusk clear [player]` – admin only
 

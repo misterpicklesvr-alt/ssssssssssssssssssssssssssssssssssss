@@ -39,6 +39,8 @@ final class Fx {
 
     static boolean valid(Player src, Entity e) {
         if (!(e instanceof LivingEntity) || e.equals(src) || e instanceof ArmorStand) return false;
+        // Trusted players can't be targeted, damaged or knocked back by your abilities
+        if (e instanceof Player friend && CustomPowers.get().trusted(src).contains(friend.getUniqueId())) return false;
         return !(e instanceof Player pl && pl.getGameMode() == GameMode.SPECTATOR);
     }
 
@@ -117,6 +119,14 @@ final class Fx {
         for (Entity e : p.getNearbyEntities(r, r, r)) {
             if (e instanceof Player o && o.getGameMode() != GameMode.SPECTATOR) out.add(o);
         }
+        return out;
+    }
+
+    /** Living trusted players within the radius: the ones your healing reaches. */
+    static List<Player> trustedNearby(Player p, double r) {
+        List<Player> out = nearbyPlayers(p, r);
+        java.util.Set<java.util.UUID> trusted = CustomPowers.get().trusted(p);
+        out.removeIf(o -> o.isDead() || !trusted.contains(o.getUniqueId()));
         return out;
     }
 

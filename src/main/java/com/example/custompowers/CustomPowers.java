@@ -88,6 +88,28 @@ public final class CustomPowers extends JavaPlugin {
         return show;
     }
 
+    /** Players this player trusts (saved on the player). */
+    public java.util.Set<java.util.UUID> trusted(Player p) {
+        String saved = p.getPersistentDataContainer()
+                .getOrDefault(new NamespacedKey(this, "trusted"), PersistentDataType.STRING, "");
+        java.util.Set<java.util.UUID> out = new java.util.LinkedHashSet<>();
+        for (String id : saved.split(",")) {
+            if (!id.isEmpty()) out.add(java.util.UUID.fromString(id));
+        }
+        return out;
+    }
+
+    /** Adds or removes trust; returns false if nothing changed. */
+    public boolean setTrusted(Player owner, java.util.UUID other, boolean trust) {
+        java.util.Set<java.util.UUID> all = trusted(owner);
+        boolean changed = trust ? all.add(other) : all.remove(other);
+        if (changed) {
+            owner.getPersistentDataContainer().set(new NamespacedKey(this, "trusted"), PersistentDataType.STRING,
+                    all.stream().map(java.util.UUID::toString).collect(java.util.stream.Collectors.joining(",")));
+        }
+        return changed;
+    }
+
     public Power powerOf(Player p) {
         String id = p.getPersistentDataContainer().get(powerKey, PersistentDataType.STRING);
         return id == null ? null : Powers.get(id);
