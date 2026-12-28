@@ -28,12 +28,12 @@ public final class PowerListener implements Listener {
         if (p.getGameMode() == GameMode.SPECTATOR) return;
         if (plugin.rolling.contains(p.getUniqueId())) { e.setCancelled(true); return; }
 
-        // F = attack, Sneak + F = utility. A ready ability blocks the swap and casts.
+        // F = attack, Sneak + F = utility. The swap is only blocked when the ability actually goes off.
         int slot = p.isSneaking() ? 2 : 1;
         if (plugin.onCooldown(p, power, slot)) return; // on cooldown: normal offhand swap
+        if (slot == 1 && !Reach.canHit(p, power.id())) return; // nothing to hit: normal offhand swap
 
-        e.setCancelled(true);
-        plugin.cast(p, power, slot, slot == 2 ? power.utility() : power.damage());
+        if (plugin.cast(p, power, slot, slot == 2 ? power.utility() : power.damage())) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -61,6 +61,8 @@ public final class PowerListener implements Listener {
         // Anyone without a saved power gets a random one (with the roll animation).
         // The power is saved on the player, so rejoining never re-rolls.
         if (plugin.powerOf(player) == null) {
+            plugin.removePassives(player, plugin.storedPower(player)); // leftovers from before /dusk start
+            if (!plugin.started()) return; // nothing happens until /dusk start
             PowerRoll.start(plugin, player);
         }
     }

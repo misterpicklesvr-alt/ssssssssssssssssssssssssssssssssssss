@@ -51,7 +51,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0) {
-            msg(sender, "Usage: /dusk <gui|list|info|offhandkey|trust <player>|untrust <player>|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
+            msg(sender, "Usage: /dusk <start|gui|list|info|offhandkey|trust <player>|untrust <player>|set <power> [player]|clear [player]>", NamedTextColor.YELLOW);
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -104,7 +104,21 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
                     }
                 }
             }
+            case "start" -> {
+                if (!sender.hasPermission("custompowers.admin")) {
+                    msg(sender, "Only admins can start Dusk.", NamedTextColor.RED);
+                } else if (plugin.started()) {
+                    msg(sender, "Dusk has already started.", NamedTextColor.YELLOW);
+                } else {
+                    plugin.start();
+                    Bukkit.broadcast(Component.text("Dusk has begun! Rolling powers...", NamedTextColor.LIGHT_PURPLE));
+                }
+            }
             case "set" -> {
+                if (!plugin.started()) {
+                    msg(sender, "Run /dusk start first.", NamedTextColor.RED);
+                    return true;
+                }
                 if (!sender.hasPermission("custompowers.admin")) {
                     msg(sender, "You don't have permission.", NamedTextColor.RED);
                     return true;
@@ -159,7 +173,7 @@ public final class PowerCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            out.addAll(List.of("gui", "list", "info", "offhandkey", "trust", "untrust", "set", "clear"));
+            out.addAll(List.of("start", "gui", "list", "info", "offhandkey", "trust", "untrust", "set", "clear"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             Powers.all().forEach(p -> out.add(p.id()));
         } else if ((args.length == 3 && args[0].equalsIgnoreCase("set"))

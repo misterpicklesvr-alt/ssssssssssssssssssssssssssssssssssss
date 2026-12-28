@@ -168,7 +168,7 @@ final class PowerGui implements Listener {
             plugin.getServer().getScheduler().runTask(plugin, () -> p.closeInventory());
             return;
         } else {
-            if (!p.hasPermission("custompowers.admin") || plugin.rolling.contains(p.getUniqueId())) return;
+            if (!p.hasPermission("custompowers.admin") || !plugin.started() || plugin.rolling.contains(p.getUniqueId())) return;
             if (slot == CLEAR) {
                 plugin.setPower(p, null);
             } else {

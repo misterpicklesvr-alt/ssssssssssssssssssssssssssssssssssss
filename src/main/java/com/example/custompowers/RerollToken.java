@@ -80,6 +80,7 @@ final class RerollToken implements Listener {
                 && e.getClickedBlock().getType().isInteractable()) return;
 
         e.setCancelled(true);
+        if (!plugin.started()) return; // keeps the token until /dusk start
         if (plugin.rolling.contains(p.getUniqueId())) return; // don't waste a second token mid-roll
         item.subtract();
         PowerRoll.start(plugin, p, plugin.powerOf(p));

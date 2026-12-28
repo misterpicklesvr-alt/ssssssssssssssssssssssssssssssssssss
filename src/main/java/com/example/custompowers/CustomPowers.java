@@ -110,17 +110,42 @@ public final class CustomPowers extends JavaPlugin {
         return changed;
     }
 
+    /** True once /dusk start has been run (saved in config.yml, so it survives restarts). */
+    public boolean started() {
+        return getConfig().getLong("started") != 0;
+    }
+
+    /** Switches the plugin on and rolls a power for everyone online. */
+    public void start() {
+        getConfig().set("started", System.currentTimeMillis());
+        saveConfig();
+        for (Player player : getServer().getOnlinePlayers()) {
+            PowerRoll.start(this, player);
+        }
+    }
+
+    /** The player's power, or null if they have none from since /dusk start. */
     public Power powerOf(Player p) {
+        Long rolledIn = p.getPersistentDataContainer()
+                .get(new NamespacedKey(this, "started"), PersistentDataType.LONG);
+        if (!started() || rolledIn == null || rolledIn != getConfig().getLong("started")) return null;
+        return storedPower(p);
+    }
+
+    /** Whatever is saved on the player, including a power from before /dusk start. */
+    Power storedPower(Player p) {
         String id = p.getPersistentDataContainer().get(powerKey, PersistentDataType.STRING);
         return id == null ? null : Powers.get(id);
     }
 
     public void setPower(Player p, Power power) {
-        removePassives(p, powerOf(p)); // strip the old power's permanent effects first
+        removePassives(p, storedPower(p)); // strip the old power's permanent effects first
         if (power == null) {
             p.getPersistentDataContainer().remove(powerKey);
         } else {
             p.getPersistentDataContainer().set(powerKey, PersistentDataType.STRING, power.id());
+            p.getPersistentDataContainer().set(new NamespacedKey(this, "started"), PersistentDataType.LONG,
+                    getConfig().getLong("started"));
         }
         cooldowns.remove(p.getUniqueId());
         applyPassives(p);
@@ -211,7 +236,7 @@ public final class CustomPowers extends JavaPlugin {
     }
 
     /** Handles cooldown checking and firing of an ability. slot = 1 (offhand key) or 2 (Sneak + offhand key). */
-    public void cast(Player p, Power power, int slot, Ability ability) {
+    public boolean cast(Player p, Power power, int slot, Ability ability) {
         String key = power.id() + ":" + slot;
         Map<String, Long> map = cooldowns.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>());
         long now = System.currentTimeMillis();
@@ -219,11 +244,11 @@ public final class CustomPowers extends JavaPlugin {
         if (ready > now) {
             long secs = (ready - now + 999) / 1000;
             flash(p, Component.text(ability.name() + " ready in " + secs + "s", NamedTextColor.RED));
-            return;
+            return false;
         }
         if (slot == 1 && !Reach.canHit(p, power.id())) { // attacks need something in range; no cooldown used
             flash(p, Component.text("No target in range", NamedTextColor.RED));
-            return;
+            return false;
         }
         org.bukkit.entity.LivingEntity aim = Reach.pick(p, power.id().equals("vampire") ? 6 : 20); // remembered before the hit can kill it
         boolean fired = ability.cast().run(p);
@@ -235,5 +260,6 @@ public final class CustomPowers extends JavaPlugin {
             PowerStyle st = PowerStyle.of(power.id());
             flash(p, Component.text(ability.name() + "!", st.color(), TextDecoration.BOLD));
         }
+        return fired;
     }
 }

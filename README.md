@@ -5,7 +5,7 @@
 - **Offhand key** (F by default, whatever you've bound it to) = damage ability
 - **Sneak + offhand key** = movement / healing ability
 - The damage ability fires when something is within 7 blocks, or is in range of the attack itself
-- While an ability is ready, its key casts it instead of swapping items. While it is on cooldown, the key swaps items normally
+- The key casts your ability when it can be used. Otherwise (on cooldown, or nothing to hit) it swaps items normally
 
 ## Reroll Token
 Craft it, then right-click while holding it to roll a new power (never your current one). One token is used up per roll.
@@ -52,6 +52,7 @@ The action bar shows each ability with an icon, the key *you* have bound (it ada
 Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
 
 ## Commands
+- `/dusk start` – (admin) switch the plugin on and roll everyone. Nothing works before this; later joiners roll automatically
 - `/dusk` or `/dusk gui` – open the menu
 - `/dusk list` – show all powers and cooldowns
 - `/dusk info` – show your power
