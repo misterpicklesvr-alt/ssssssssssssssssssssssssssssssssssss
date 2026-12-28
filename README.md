@@ -53,6 +53,7 @@ Anyone with no saved power (new players, or anyone who has never had one) gets a
 
 ## Commands
 - `/dusk start` – (admin) switch the plugin on and roll everyone. Nothing works before this; later joiners roll automatically
+- `/dusk stop` – (admin) switch the plugin off and clear everyone's power; `/dusk start` then rolls fresh
 - `/dusk` or `/dusk gui` – open the menu
 - `/dusk list` – show all powers and cooldowns
 - `/dusk info` – show your power

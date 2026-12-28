@@ -41,6 +41,7 @@ final class PowerRoll {
 
         UUID id = player.getUniqueId();
         plugin.rolling.add(id);
+        long round = plugin.getConfig().getLong("started");
 
         int startIdx = Math.floorMod(pool.indexOf(chosen) - (FRAMES - 1), n);
 
@@ -52,7 +53,7 @@ final class PowerRoll {
 
             @Override
             public void run() {
-                if (!player.isOnline()) {
+                if (!player.isOnline() || plugin.getConfig().getLong("started") != round) {
                     plugin.rolling.remove(id);
                     cancel();
                     return;

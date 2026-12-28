@@ -124,6 +124,20 @@ public final class CustomPowers extends JavaPlugin {
         }
     }
 
+    /** Switches the plugin off and clears everyone's power, ready for a fresh /dusk start. */
+    public void stop() {
+        getConfig().set("started", 0L);
+        saveConfig();
+        for (Player player : getServer().getOnlinePlayers()) {
+            setPower(player, null); // also removes passives and cooldowns
+            clearState(player);
+            player.setGravity(true);
+            player.clearTitle();
+            player.sendActionBar(Component.empty());
+        }
+        // Offline players' old powers are ignored, and their passives are removed when they join.
+    }
+
     /** The player's power, or null if they have none from since /dusk start. */
     public Power powerOf(Player p) {
         Long rolledIn = p.getPersistentDataContainer()
