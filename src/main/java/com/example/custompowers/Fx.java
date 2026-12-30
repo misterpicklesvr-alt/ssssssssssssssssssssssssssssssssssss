@@ -28,9 +28,7 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.BiConsumer;
 
 /** Shared helpers for abilities. Damage and healing are measured in hearts (1 heart = 2 HP). */
@@ -144,70 +142,54 @@ final class Fx {
         return (LivingEntity) er.getHitEntity();
     }
 
-    /** Draws a line in front of the player and returns everything it touches (stops at walls). */
-    static Set<LivingEntity> line(Player p, double length, double radius, Particle particle, Object data) {
-        return line(p, length, radius, particle, data, null);
-    }
-
-    /** Same as above, with an optional second "accent" particle drawn along the beam for extra visibility. */
-    static Set<LivingEntity> line(Player p, double length, double radius, Particle particle, Object data, Particle accent) {
+    /** Draws a line of particles in front of the player (stops at walls). Damage is decided by Reach. */
+    static void line(Player p, double length, Particle particle, Object data, Particle accent) {
         Location eye = p.getEyeLocation();
         Vector dir = eye.getDirection();
         World w = p.getWorld();
         double len = length;
         RayTraceResult br = w.rayTraceBlocks(eye, dir, length, FluidCollisionMode.NEVER, true);
         if (br != null) len = br.getHitPosition().distance(eye.toVector());
-        Set<LivingEntity> hits = new LinkedHashSet<>();
         Location start = eye.clone().add(0, -0.3, 0);
         for (double d = 0.5; d <= len; d += 0.4) {
             Location l = start.clone().add(dir.clone().multiply(d));
-            w.spawnParticle(particle, l, 1, 0.05, 0.05, 0.05, 0, data); // thin, so the attack shape stands out
-            if (accent != null) w.spawnParticle(accent, l, 1, 0.18, 0.18, 0.18, 0.02);
-            for (Entity e : w.getNearbyEntities(l, radius, radius, radius)) {
-                if (valid(p, e)) hits.add((LivingEntity) e);
-            }
+            ParticleSize.spawn(w, particle, l, 1, 0.05, 0.05, 0.05, 0, data); // thin, so the attack shape stands out
+            if (accent != null) ParticleSize.spawn(w, accent, l, 1, 0.18, 0.18, 0.18, 0.02);
         }
-        return hits;
     }
 
     /**
-     * A simple moving projectile. onImpact gets the impact location and the entity hit
-     * (null if it hit a block or ran out of range).
+     * A shot that follows its target until it lands, so it can't be dodged. {@code side} starts it that many
+     * blocks to the right or left. onImpact only runs if the target is still alive and in the same world.
      */
-    static void projectile(Player p, Vector dir, double range, double speed, Particle particle, Object data,
-                           double hitRadius, BiConsumer<Location, LivingEntity> onImpact) {
-        Vector unit = dir.clone().normalize();
-        Vector step = unit.clone().multiply(speed / 2);
-        Location loc = p.getEyeLocation().add(unit.clone().multiply(0.6)).add(0, -0.2, 0);
+    static void homing(Player p, LivingEntity target, double side, double speed, Particle particle, Object data,
+                       BiConsumer<Location, LivingEntity> onImpact) {
+        Vector look = p.getEyeLocation().getDirection();
+        Vector right = flat(look).crossProduct(new Vector(0, 1, 0));
+        Location loc = p.getEyeLocation().add(look.clone().multiply(0.6)).add(right.multiply(side)).add(0, -0.2, 0);
         new BukkitRunnable() {
             double travelled = 0;
+            int ticks = 0;
 
             @Override
             public void run() {
-                for (int i = 0; i < 2; i++) {
-                    loc.add(step);
-                    travelled += speed / 2;
-                    World w = loc.getWorld();
-                    w.spawnParticle(particle, loc, 6, 0.15, 0.15, 0.15, 0, data);
-                    Shapes.projectile(particle, loc, unit, travelled);
-                    if (!loc.getBlock().isPassable()) {
-                        onImpact.accept(loc.clone().subtract(step), null);
-                        cancel();
-                        return;
-                    }
-                    for (Entity e : w.getNearbyEntities(loc, hitRadius, hitRadius, hitRadius)) {
-                        if (valid(p, e)) {
-                            onImpact.accept(loc.clone(), (LivingEntity) e);
-                            cancel();
-                            return;
-                        }
-                    }
-                    if (travelled >= range) {
-                        onImpact.accept(loc.clone(), null);
-                        cancel();
-                        return;
-                    }
+                if (target.isDead() || !target.isValid() || !target.getWorld().equals(loc.getWorld())) {
+                    cancel();
+                    return;
                 }
+                Location aim = target.getLocation().add(0, target.getHeight() / 2, 0);
+                Vector way = aim.toVector().subtract(loc.toVector());
+                // Arrives when close enough; the time limit stops a very fast target outrunning it
+                if (way.length() <= speed || ++ticks >= 40) {
+                    onImpact.accept(aim, target);
+                    cancel();
+                    return;
+                }
+                Vector unit = way.normalize();
+                loc.add(unit.clone().multiply(speed));
+                travelled += speed;
+                ParticleSize.spawn(loc.getWorld(), particle, loc, 6, 0.15, 0.15, 0.15, 0, data);
+                Shapes.projectile(particle, loc, unit, travelled);
             }
         }.runTaskTimer(CustomPowers.get(), 0L, 1L);
     }
@@ -231,7 +213,7 @@ final class Fx {
         double len = way.length();
         Vector unit = way.clone().normalize();
         for (double t = 0; t < len; t += 0.5) {
-            from.getWorld().spawnParticle(trail, from.clone().add(unit.clone().multiply(t)).add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.02);
+            ParticleSize.spawn(from.getWorld(), trail, from.clone().add(unit.clone().multiply(t)).add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.02);
         }
         p.teleport(dest);
         p.setFallDistance(0f);

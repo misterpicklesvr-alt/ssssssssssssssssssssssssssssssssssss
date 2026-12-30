@@ -24,7 +24,7 @@ import java.util.List;
 final class PowerGui implements Listener {
 
     private static final int[] POWER_SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
-    private static final int KEYS = 38, RECIPE = 40, CLOSE = 42, CLEAR = 44, BACK = 36;
+    private static final int KEYS = 38, RECIPE = 40, CLOSE = 42, CLEAR = 44, BACK = 36, SIZE = 36;
 
     private final CustomPowers plugin;
 
@@ -129,6 +129,11 @@ final class PowerGui implements Listener {
         inv.setItem(KEYS, item(keys ? Material.LIME_DYE : Material.GRAY_DYE,
                 line("Key labels: " + (keys ? "ON" : "OFF"), keys ? NamedTextColor.GREEN : NamedTextColor.GRAY),
                 List.of(line("Click to toggle", NamedTextColor.YELLOW)), false));
+        inv.setItem(SIZE, item(Material.GLOWSTONE_DUST,
+                line("Particle size: " + ParticleSize.NAMES[plugin.particleSize(p)], NamedTextColor.AQUA),
+                List.of(line("Left-click: bigger", NamedTextColor.YELLOW),
+                        line("Right-click: smaller", NamedTextColor.YELLOW),
+                        line("Only changes what you see", NamedTextColor.GRAY)), false));
         inv.setItem(RECIPE, item(Material.ECHO_SHARD, line("Reroll Token recipe", NamedTextColor.LIGHT_PURPLE),
                 List.of(line("Click to view", NamedTextColor.YELLOW)), true));
         inv.setItem(CLOSE, item(Material.BARRIER, line("Close", NamedTextColor.RED), List.of(), false));
@@ -162,6 +167,8 @@ final class PowerGui implements Listener {
             menu.recipePage = false;
         } else if (slot == KEYS) {
             plugin.toggleKeys(p);
+        } else if (slot == SIZE) {
+            plugin.changeParticleSize(p, e.isRightClick() ? -1 : 1);
         } else if (slot == RECIPE) {
             menu.recipePage = true;
         } else if (slot == CLOSE) {

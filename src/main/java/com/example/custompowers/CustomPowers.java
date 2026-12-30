@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Particle;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -86,6 +85,19 @@ public final class CustomPowers extends JavaPlugin {
         if (show) p.getPersistentDataContainer().remove(key);
         else p.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         return show;
+    }
+
+    /** Index into ParticleSize.NAMES chosen by this player (saved on the player). */
+    public int particleSize(Player p) {
+        int i = p.getPersistentDataContainer().getOrDefault(new NamespacedKey(this, "particle_size"),
+                PersistentDataType.INTEGER, ParticleSize.NORMAL);
+        return Math.floorMod(i, ParticleSize.NAMES.length);
+    }
+
+    /** Moves to the next (step 1) or previous (step -1) particle size. */
+    public void changeParticleSize(Player p, int step) {
+        p.getPersistentDataContainer().set(new NamespacedKey(this, "particle_size"), PersistentDataType.INTEGER,
+                Math.floorMod(particleSize(p) + step, ParticleSize.NAMES.length));
     }
 
     /** Players this player trusts (saved on the player). */
@@ -261,10 +273,11 @@ public final class CustomPowers extends JavaPlugin {
             return false;
         }
         if (slot == 1 && !Reach.canHit(p, power.id())) { // attacks need something in range; no cooldown used
-            flash(p, Component.text("No target in range", NamedTextColor.RED));
+            flash(p, Component.text("No target you can hit", NamedTextColor.RED));
             return false;
         }
-        org.bukkit.entity.LivingEntity aim = Reach.pick(p, power.id().equals("vampire") ? 6 : 20); // remembered before the hit can kill it
+        org.bukkit.entity.LivingEntity aim = slot == 1 // remembered before the hit can kill it
+                ? Reach.targets(p, power.id()).stream().findFirst().orElse(null) : null;
         boolean fired = ability.cast().run(p);
         if (fired) {
             Flair.cast(p, power.id(), slot);

@@ -4,7 +4,7 @@
 
 - **Offhand key** (F by default, whatever you've bound it to) = damage ability
 - **Sneak + offhand key** = movement / healing ability
-- The damage ability fires when something is within 7 blocks, or is in range of the attack itself
+- The damage ability only fires when it is certain to damage something. Targets are locked in when you cast, so orbs, ice shards and the tremor can't be dodged
 - The key casts your ability when it can be used. Otherwise (on cooldown, or nothing to hit) it swaps items normally
 
 ## Reroll Token
@@ -48,8 +48,14 @@ Every attack deals a **fixed amount between 1.5 and 3 hearts, different for each
 ## Cooldown HUD
 The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
 
+## Particle size
+`/dusk` menu, bottom left: Small, Normal, Large or Huge. It only changes what you see. Dust particles are resized; other particle types can't be resized by a plugin, so more or fewer are sent.
+
+## Cooldowns
+Shine and Solid Stone: 75 seconds.
+
 ## Power roll
-Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
+Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a short roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
 
 ## Commands
 - `/dusk start` – (admin) switch the plugin on and roll everyone. Nothing works before this; later joiners roll automatically

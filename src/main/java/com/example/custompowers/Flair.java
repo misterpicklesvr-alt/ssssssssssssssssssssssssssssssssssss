@@ -111,7 +111,7 @@ final class Flair {
     private static void circle(Location c, Particle particle, double radius, int points, Object data) {
         for (int i = 0; i < points; i++) {
             double a = i * 2 * Math.PI / points;
-            c.getWorld().spawnParticle(particle, c.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius),
+            ParticleSize.spawn(c.getWorld(), particle, c.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius),
                     1, 0, 0, 0, 0, data);
         }
     }
@@ -121,7 +121,7 @@ final class Flair {
             double y = 1 - 2.0 * (i + 0.5) / points;
             double r = Math.sqrt(1 - y * y);
             double a = i * 2.39996;
-            c.getWorld().spawnParticle(particle, c.clone().add(Math.cos(a) * r * radius, y * radius, Math.sin(a) * r * radius),
+            ParticleSize.spawn(c.getWorld(), particle, c.clone().add(Math.cos(a) * r * radius, y * radius, Math.sin(a) * r * radius),
                     1, 0, 0, 0, 0, data);
         }
     }
@@ -133,12 +133,12 @@ final class Flair {
         Location chest = here.clone().add(0, 1, 0);
         switch (id + ":" + slot) {
             case "pyromancer:1" -> { // flaming muzzle rings
-                world.spawnParticle(Particle.LAVA, chest, 25, 0.5, 0.5, 0.5, 0);
+                ParticleSize.spawn(world, Particle.LAVA, chest, 25, 0.5, 0.5, 0.5, 0);
                 play(p, Sound.ENTITY_GHAST_SHOOT, 0.6f, 0.8f, 0);
             }
             case "pyromancer:2" -> { // jet afterburner
                 animate(p, 14, (t, w, l) -> {
-                    w.spawnParticle(Particle.SOUL_FIRE_FLAME, l.clone().add(0, 0.5, 0), 12, 0.2, 0.2, 0.2, 0.05);
+                    ParticleSize.spawn(w, Particle.SOUL_FIRE_FLAME, l.clone().add(0, 0.5, 0), 12, 0.2, 0.2, 0.2, 0.05);
                     circle(l.clone().add(0, 0.2, 0), Particle.FLAME, 0.9, 14, null);
                     if (t % 4 == 0) w.playSound(l, Sound.ITEM_FIRECHARGE_USE, 0.6f, 1.4f);
                 });
@@ -161,14 +161,14 @@ final class Flair {
                 });
             }
             case "verdant:1" -> {
-                world.spawnParticle(Particle.CHERRY_LEAVES, chest, 40, 1, 0.8, 1, 0.05);
+                ParticleSize.spawn(world, Particle.CHERRY_LEAVES, chest, 40, 1, 0.8, 1, 0.05);
                 play(p, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.4f, 0);
             }
             case "verdant:2" -> { // blooming circle for as long as it heals
                 animate(p, 100, (t, w, l) -> {
                     if (t % 5 != 0) return;
                     circle(l.clone().add(0, 0.2, 0), Particle.HAPPY_VILLAGER, 2.5, 20, null);
-                    w.spawnParticle(Particle.SPORE_BLOSSOM_AIR, l.clone().add(0, 2, 0), 20, 2, 0.5, 2, 0);
+                    ParticleSize.spawn(w, Particle.SPORE_BLOSSOM_AIR, l.clone().add(0, 2, 0), 20, 2, 0.5, 2, 0);
                     if (t % 20 == 0) w.playSound(l, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1f + t / 100f);
                 });
             }
@@ -177,16 +177,16 @@ final class Flair {
             }
             case "shadow:2" -> {
                 animate(p, 10, (t, w, l) -> sphere(l.clone().add(0, 1, 0), Particle.DUST, 1.8 - t * 0.15, 36, dust));
-                world.spawnParticle(Particle.SCULK_SOUL, chest, 15, 0.4, 0.7, 0.4, 0.05);
+                ParticleSize.spawn(world, Particle.SCULK_SOUL, chest, 15, 0.4, 0.7, 0.4, 0.05);
                 play(p, Sound.BLOCK_PORTAL_TRIGGER, 0.3f, 1.8f, 0);
             }
             case "gale:1" -> {
-                world.spawnParticle(Particle.GUST, here.clone().add(here.getDirection().multiply(3)).add(0, 1, 0), 3, 1, 0.5, 1, 0);
+                ParticleSize.spawn(world, Particle.GUST, here.clone().add(here.getDirection().multiply(3)).add(0, 1, 0), 3, 1, 0.5, 1, 0);
             }
             case "gale:2" -> {
-                world.spawnParticle(Particle.GUST, here, 4, 0.8, 0.1, 0.8, 0);
+                ParticleSize.spawn(world, Particle.GUST, here, 4, 0.8, 0.1, 0.8, 0);
                 animate(p, 25, (t, w, l) -> {
-                    w.spawnParticle(Particle.SMALL_GUST, l, 2, 0.4, 0.2, 0.4, 0);
+                    ParticleSize.spawn(w, Particle.SMALL_GUST, l, 2, 0.4, 0.2, 0.4, 0);
                     if (t % 5 == 0) w.playSound(l, Sound.ENTITY_ENDER_DRAGON_FLAP, 0.5f, 1.2f + t * 0.03f);
                 });
             }
@@ -195,13 +195,13 @@ final class Flair {
                     circle(here.clone().add(0, 0.2, 0), Particle.CAMPFIRE_COSY_SMOKE, 0.5 + t * 0.35, 12, null);
                     w.playSound(here, Sound.BLOCK_GRAVEL_BREAK, 1f, 0.5f);
                 });
-                world.spawnParticle(Particle.EXPLOSION, here, 2, 0.6, 0.1, 0.6, 0);
+                ParticleSize.spawn(world, Particle.EXPLOSION, here, 2, 0.6, 0.1, 0.6, 0);
             }
             case "terra:2" -> { // orbiting boulders
                 animate(p, 120, (t, w, l) -> {
                     for (int k = 0; k < 3; k++) {
                         double a = t * 0.18 + k * 2.094;
-                        w.spawnParticle(Particle.BLOCK, l.clone().add(Math.cos(a) * 1.3, 1, Math.sin(a) * 1.3),
+                        ParticleSize.spawn(w, Particle.BLOCK, l.clone().add(Math.cos(a) * 1.3, 1, Math.sin(a) * 1.3),
                                 6, 0.1, 0.1, 0.1, 0, org.bukkit.Material.DEEPSLATE.createBlockData());
                     }
                 });
@@ -219,7 +219,7 @@ final class Flair {
                 play(p, Sound.ENTITY_GENERIC_DRINK, 1f, 0.6f, 4);
             }
             case "vampire:2" -> {
-                world.spawnParticle(Particle.WITCH, chest, 50, 0.8, 0.8, 0.8, 0.1);
+                ParticleSize.spawn(world, Particle.WITCH, chest, 50, 0.8, 0.8, 0.8, 0.1);
                 animate(p, 14, (t, w, l) -> {
                     if (t % 3 == 0) w.playSound(l, Sound.ENTITY_BAT_AMBIENT, 0.8f, 0.8f + t * 0.05f);
                 });
@@ -228,7 +228,7 @@ final class Flair {
                 play(p, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 1.8f, 0);
             }
             case "lightbringer:2" -> { // halo and a rising dome of light
-                world.spawnParticle(Particle.TOTEM_OF_UNDYING, chest, 60, 0.4, 0.6, 0.4, 0.4);
+                ParticleSize.spawn(world, Particle.TOTEM_OF_UNDYING, chest, 60, 0.4, 0.6, 0.4, 0.4);
                 animate(p, 30, (t, w, l) -> {
                     circle(l.clone().add(0, 2.4, 0), Particle.DUST, 0.6, 16, dust);
                     if (t < 10) sphere(l.clone().add(0, 1, 0), Particle.END_ROD, 0.5 + t * 0.3, 30, null);
@@ -260,18 +260,18 @@ final class Flair {
                 for (int k = 0; k < 2; k++) {
                     double a = t * 0.6 + k * Math.PI;
                     Location c = base.clone().add(Math.cos(a) * 0.9, t * 0.18, Math.sin(a) * 0.9);
-                    w.spawnParticle(th.main(), c, 2, 0.03, 0.03, 0.03, 0);
-                    w.spawnParticle(Particle.DUST, c, 2, 0.05, 0.05, 0.05, 0, dust);
+                    ParticleSize.spawn(w, th.main(), c, 2, 0.03, 0.03, 0.03, 0);
+                    ParticleSize.spawn(w, Particle.DUST, c, 2, 0.05, 0.05, 0.05, 0, dust);
                 }
                 if (t < 6) {
                     double radius = 0.6 + t * 0.5;
                     for (int i = 0; i < 24; i++) {
                         double a = i * Math.PI / 12;
-                        w.spawnParticle(Particle.DUST, base.clone().add(Math.cos(a) * radius, 0.15, Math.sin(a) * radius),
+                        ParticleSize.spawn(w, Particle.DUST, base.clone().add(Math.cos(a) * radius, 0.15, Math.sin(a) * radius),
                                 1, 0, 0, 0, 0, dust);
                     }
                 }
-                if (t % 4 == 0) w.spawnParticle(th.accent(), base.clone().add(0, 1, 0), 8, 0.5, 0.7, 0.5, 0.02);
+                if (t % 4 == 0) ParticleSize.spawn(w, th.accent(), base.clone().add(0, 1, 0), 8, 0.5, 0.7, 0.5, 0.02);
                 t++;
             }
         }.runTaskTimer(CustomPowers.get(), 0L, 1L);
@@ -284,9 +284,9 @@ final class Flair {
         Theme th = theme(power.id());
         World w = target.getWorld();
         Location c = target.getLocation().add(0, target.getHeight() / 2, 0);
-        w.spawnParticle(th.main(), c, 25, 0.3, 0.4, 0.3, 0.15);
-        w.spawnParticle(th.accent(), c, 10, 0.3, 0.4, 0.3, 0.05);
-        w.spawnParticle(Particle.DUST, c, 25, 0.5, 0.6, 0.5, 0, new Particle.DustOptions(th.color(), 1.8f));
+        ParticleSize.spawn(w, th.main(), c, 25, 0.3, 0.4, 0.3, 0.15);
+        ParticleSize.spawn(w, th.accent(), c, 10, 0.3, 0.4, 0.3, 0.05);
+        ParticleSize.spawn(w, Particle.DUST, c, 25, 0.5, 0.6, 0.5, 0, new Particle.DustOptions(th.color(), 1.8f));
         sphere(c, Particle.DUST, 1.1, 24, new Particle.DustOptions(th.color(), 1.2f));
         Sound accent = switch (power.id()) {
             case "pyromancer" -> Sound.ENTITY_GENERIC_BURN;

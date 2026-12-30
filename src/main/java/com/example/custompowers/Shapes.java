@@ -33,7 +33,7 @@ final class Shapes {
     }
 
     private static void dot(Location l, Particle particle, Object data) {
-        l.getWorld().spawnParticle(particle, l, 1, 0, 0, 0, 0, data);
+        ParticleSize.spawn(l.getWorld(), particle, l, 1, 0, 0, 0, 0, data);
     }
 
     private static Particle.DustOptions dust(int r, int g, int b, float size) {
