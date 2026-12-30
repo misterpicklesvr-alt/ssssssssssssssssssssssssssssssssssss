@@ -34,6 +34,9 @@ public final class CustomPowers extends JavaPlugin {
     /** player -> time until which a temporary action bar message is held (HUD paused). */
     private final Map<UUID, Long> hudHoldUntil = new HashMap<>();
 
+    /** Charge and timer for the ultimate. */
+    final Ultimate ultimate = new Ultimate(this);
+
     public static CustomPowers get() {
         return instance;
     }
@@ -43,10 +46,11 @@ public final class CustomPowers extends JavaPlugin {
         instance = this;
         powerKey = new NamespacedKey(this, "power");
         getServer().getPluginManager().registerEvents(new PowerListener(this), this);
+        getServer().getPluginManager().registerEvents(ultimate, this);
+        getServer().getScheduler().runTaskTimer(this, ultimate::tick, 1L, 4L);
         RerollToken reroll = new RerollToken(this);
         reroll.registerRecipe();
         getServer().getPluginManager().registerEvents(reroll, this);
-        getServer().getPluginManager().registerEvents(new Ultimate(), this);
         PowerCommand cmd = new PowerCommand(this);
         getCommand("dusk").setExecutor(cmd);
         getCommand("dusk").setTabCompleter(cmd);
@@ -63,7 +67,6 @@ public final class CustomPowers extends JavaPlugin {
             @Override public void run() {
                 long now = System.currentTimeMillis();
                 for (Player player : getServer().getOnlinePlayers()) {
-                    Ultimate.updateBar(player);
                     if (rolling.contains(player.getUniqueId())) continue;
                     Power power = powerOf(player);
                     if (power == null) continue;
@@ -73,11 +76,6 @@ public final class CustomPowers extends JavaPlugin {
             }
         }.runTaskTimer(this, 1L, 4L);
         getLogger().info("Loaded " + Powers.all().size() + " powers.");
-    }
-
-    @Override
-    public void onDisable() {
-        getServer().getOnlinePlayers().forEach(Ultimate::hideBar);
     }
 
     /** Whether this player wants to see the key labels (saved on the player; on by default). */
@@ -92,6 +90,18 @@ public final class CustomPowers extends JavaPlugin {
         if (show) p.getPersistentDataContainer().remove(key);
         else p.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
         return show;
+    }
+
+    /** Whether this player has the ultimate bar switched on (saved on the player; off by default). */
+    public boolean showsUltBar(Player p) {
+        return p.getPersistentDataContainer().has(new NamespacedKey(this, "ult_bar"), PersistentDataType.BYTE);
+    }
+
+    public void toggleUltBar(Player p) {
+        NamespacedKey key = new NamespacedKey(this, "ult_bar");
+        if (showsUltBar(p)) p.getPersistentDataContainer().remove(key);
+        else p.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        ultimate.refresh(p);
     }
 
     /** Index into ParticleSize.NAMES chosen by this player (saved on the player). */
@@ -181,7 +191,7 @@ public final class CustomPowers extends JavaPlugin {
                     getConfig().getLong("started"));
         }
         cooldowns.remove(p.getUniqueId());
-        Ultimate.reset(p);
+        ultimate.reset(p); // a new power starts with an empty charge
         applyPassives(p);
     }
 
@@ -218,7 +228,7 @@ public final class CustomPowers extends JavaPlugin {
         projectileImmuneUntil.remove(p.getUniqueId());
         hudHoldUntil.remove(p.getUniqueId());
         rolling.remove(p.getUniqueId());
-        Ultimate.hideBar(p);
+        ultimate.end(p);
     }
 
     /** Shows a message on the action bar and pauses the HUD for ~1.5s so it can be read. */

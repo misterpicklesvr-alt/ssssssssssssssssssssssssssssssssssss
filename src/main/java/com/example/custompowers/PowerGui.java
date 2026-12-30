@@ -24,7 +24,7 @@ import java.util.List;
 final class PowerGui implements Listener {
 
     private static final int[] POWER_SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
-    private static final int KEYS = 38, RECIPE = 40, CLOSE = 42, CLEAR = 44, BACK = 36, SIZE = 36, ULT_BAR = 39;
+    private static final int KEYS = 38, RECIPE = 40, CLOSE = 42, CLEAR = 44, BACK = 36, SIZE = 36, ULT = 31;
 
     private final CustomPowers plugin;
 
@@ -134,11 +134,12 @@ final class PowerGui implements Listener {
                 List.of(line("Left-click: bigger", NamedTextColor.YELLOW),
                         line("Right-click: smaller", NamedTextColor.YELLOW),
                         line("Only changes what you see", NamedTextColor.GRAY)), false));
-        boolean bar = Ultimate.barOn(p);
-        inv.setItem(ULT_BAR, item(bar ? Material.NETHER_STAR : Material.FIREWORK_STAR,
+        boolean bar = plugin.showsUltBar(p);
+        inv.setItem(ULT, item(bar ? Material.NETHER_STAR : Material.GRAY_DYE,
                 line("Ultimate bar: " + (bar ? "ON" : "OFF"), bar ? NamedTextColor.GREEN : NamedTextColor.GRAY),
-                List.of(line(Ultimate.HITS + " hits = double damage for " + Ultimate.SECONDS + "s", NamedTextColor.GRAY),
-                        line("Click to toggle", NamedTextColor.YELLOW)), false));
+                List.of(line("Click to toggle", NamedTextColor.YELLOW),
+                        line(Ultimate.HITS_NEEDED + " hits on players: double damage for "
+                                + Ultimate.SECONDS + "s", NamedTextColor.GRAY)), bar));
         inv.setItem(RECIPE, item(Material.ECHO_SHARD, line("Reroll Token recipe", NamedTextColor.LIGHT_PURPLE),
                 List.of(line("Click to view", NamedTextColor.YELLOW)), true));
         inv.setItem(CLOSE, item(Material.BARRIER, line("Close", NamedTextColor.RED), List.of(), false));
@@ -172,10 +173,10 @@ final class PowerGui implements Listener {
             menu.recipePage = false;
         } else if (slot == KEYS) {
             plugin.toggleKeys(p);
+        } else if (slot == ULT) {
+            plugin.toggleUltBar(p);
         } else if (slot == SIZE) {
             plugin.changeParticleSize(p, e.isRightClick() ? -1 : 1);
-        } else if (slot == ULT_BAR) {
-            Ultimate.toggleBar(p);
         } else if (slot == RECIPE) {
             menu.recipePage = true;
         } else if (slot == CLOSE) {

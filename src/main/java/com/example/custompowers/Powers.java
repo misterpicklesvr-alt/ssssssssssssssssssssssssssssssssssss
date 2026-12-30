@@ -127,7 +127,7 @@ final class Powers {
     // ---------------------------------------------------------------- 1. Pyromancer  (attack 2.5 hearts)
     private static Power pyromancer() {
         return new Power("pyromancer", "Pyromancer",
-                new Ability("Inferno Orb", 45, p -> {
+                new Ability("Inferno Orb", 50, p -> {
                     LivingEntity locked = first(p, "pyromancer");
                     if (locked == null) return false;
                     Fx.homing(p, locked, 0, 1.2, Particle.FLAME, null, (loc, hit) -> {
@@ -150,8 +150,8 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Flame Dash", 40, p -> {
-                    // Keeps pushing you forward for 7 ticks instead of one single shove, so it goes much further
-                    Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 7 ticks = ~8 blocks
+                    // Keeps pushing you forward for 8 ticks instead of one single shove, so it goes much further
+                    Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 8 ticks = ~9 blocks
                     dash.setY(Math.max(dash.getY() * 0.5, 0.1));
                     Fx.launch(p, dash);
                     Fx.noFall(p, 5); // no fall damage after the dash
@@ -161,8 +161,8 @@ final class Powers {
                     ParticleSize.spawn(start.getWorld(), Particle.EXPLOSION, start, 1);
                     ring(start.clone().add(0, 0.2, 0), Particle.FLAME, 1.6, 20, null);
                     // Look: a thick blazing trail of flames, lava sparks and smoke behind you
-                    repeat(p, 9, (t, l) -> {
-                        if (t < 7) {
+                    repeat(p, 10, (t, l) -> {
+                        if (t < 8) {
                             p.setVelocity(dash);
                             p.setFallDistance(0f);
                         }
@@ -179,7 +179,7 @@ final class Powers {
     // ---------------------------------------------------------------- 2. Stormcaller  (attack 2.75 hearts)
     private static Power stormcaller() {
         return new Power("stormcaller", "Stormcaller",
-                new Ability("Skybolt", 45, p -> {
+                new Ability("Skybolt", 50, p -> {
                     LivingEntity t = Reach.pick(p, 20);
                     if (t == null) return Fx.fail(p, "No target in sight");
                     World w = t.getWorld();
@@ -223,18 +223,17 @@ final class Powers {
     // ---------------------------------------------------------------- 3. Frostbinder  (attack 2.1 hearts)
     private static Power frostbinder() {
         return new Power("frostbinder", "Frostbinder",
-                new Ability("Glacier Spikes", 45, p -> {
+                new Ability("Glacier Spikes", 50, p -> {
                     LivingEntity locked = first(p, "frostbinder");
                     if (locked == null) return false;
                     for (int i = -1; i <= 1; i++) {
-                        boolean counts = i == 0; // the three shards count as one hit
                         Fx.homing(p, locked, i * 0.8, 1.2, Particle.DUST, dust(120, 220, 255, 1.7f), (loc, hit) -> {
                             World w = loc.getWorld();
                             // Look: a burst of ice shards and snow where each spike lands
                             ParticleSize.spawn(w, Particle.BLOCK, loc, 30, 0.4, 0.4, 0.4, 0, Material.ICE.createBlockData());
                             ParticleSize.spawn(w, Particle.SNOWFLAKE, loc, 30, 0.5, 0.5, 0.5, 0.08);
                             hit.setNoDamageTicks(0); // let all three shards land
-                            Fx.damage(p, hit, 0.7, counts); // 3 shards x 0.7 heart = 2.1 hearts total
+                            Fx.damage(p, hit, 0.7); // 3 shards x 0.7 heart = 2.1 hearts total
                             Fx.effect(hit, PotionEffectType.SLOWNESS, 3, 1);
                         });
                     }
@@ -281,7 +280,7 @@ final class Powers {
     // ---------------------------------------------------------------- 4. Verdant  (attack 1.65 hearts)
     private static Power verdant() {
         return new Power("verdant", "Verdant",
-                new Ability("Thorn Lash", 45, p -> {
+                new Ability("Thorn Lash", 50, p -> {
                     Set<LivingEntity> victims = Reach.targets(p, "verdant");
                     Fx.line(p, 6, Particle.DUST, dust(50, 200, 70, 1.8f), Particle.HAPPY_VILLAGER);
                     for (LivingEntity le : victims) {
@@ -327,7 +326,7 @@ final class Powers {
     // ---------------------------------------------------------------- 5. Shadow  (attack 2.3 hearts)
     private static Power shadow() {
         return new Power("shadow", "Shadow",
-                new Ability("Shadow Slash", 45, p -> {
+                new Ability("Shadow Slash", 50, p -> {
                     Set<LivingEntity> victims = Reach.targets(p, "shadow");
                     Fx.line(p, 5, Particle.DUST, dust(90, 0, 140, 2.2f), Particle.LARGE_SMOKE);
                     for (LivingEntity le : victims) {
@@ -366,7 +365,7 @@ final class Powers {
     // ---------------------------------------------------------------- 6. Gale  (attack 1.5 hearts)
     private static Power gale() {
         return new Power("gale", "Gale",
-                new Ability("Cyclone Burst", 45, p -> {
+                new Ability("Cyclone Burst", 50, p -> {
                     Location eye = p.getEyeLocation();
                     Vector dir = eye.getDirection();
                     Vector push = Fx.flat(dir).multiply(1.5);
@@ -414,7 +413,7 @@ final class Powers {
     // ---------------------------------------------------------------- 7. Terra  (attack 3 hearts)
     private static Power terra() {
         return new Power("terra", "Terra",
-                new Ability("Tremor Crush", 45, p -> {
+                new Ability("Tremor Crush", 50, p -> {
                     Vector dir = Fx.flat(p.getEyeLocation().getDirection());
                     if (dir.lengthSquared() == 0) return Fx.fail(p, "Look more level");
                     Location origin = p.getLocation();
@@ -479,7 +478,7 @@ final class Powers {
     // ---------------------------------------------------------------- 8. Aqua  (attack 1.8 hearts)
     private static Power aqua() {
         return new Power("aqua", "Aqua",
-                new Ability("Tidal Lance", 45, p -> {
+                new Ability("Tidal Lance", 50, p -> {
                     Vector push = p.getEyeLocation().getDirection().multiply(1.0);
                     push.setY(Math.max(push.getY(), 0.2));
                     Set<LivingEntity> victims = Reach.targets(p, "aqua");
@@ -504,7 +503,7 @@ final class Powers {
                     ParticleSize.spawn(p.getWorld(), Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.3, 0.2, 0.3, 0);
                     p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1f, 1f);
                     Set<UUID> alreadyHit = new HashSet<>();
-                    repeat(p, 10, (t, l) -> {
+                    repeat(p, 12, (t, l) -> {
                         boolean wet = p.isInWater() || p.isInRain();
                         Vector dir = p.getEyeLocation().getDirection();
                         Vector v = dir.clone().multiply(wet ? 1.6 : 1.15);
@@ -542,7 +541,7 @@ final class Powers {
                                 le.setVelocity(away.multiply(0.9).setY(0.5));
                             }
                         }
-                        if (t == 9) { // finishing splash
+                        if (t == 11) { // finishing splash
                             p.setVelocity(v.multiply(0.35));
                             ring(l.clone().add(0, 0.3, 0), Particle.SPLASH, 1.5, 24, null);
                             ring(l.clone().add(0, 0.3, 0), Particle.BUBBLE_POP, 2.5, 36, null);
@@ -557,7 +556,7 @@ final class Powers {
     // ---------------------------------------------------------------- 9. Vampire  (attack 2 hearts)
     private static Power vampire() {
         return new Power("vampire", "Vampire",
-                new Ability("Blood Siphon", 45, p -> {
+                new Ability("Blood Siphon", 50, p -> {
                     LivingEntity t = Reach.pick(p, 6);
                     if (t == null) return Fx.fail(p, "No target within 7 blocks");
                     Fx.damage(p, t, 2);
@@ -635,7 +634,7 @@ final class Powers {
     // ---------------------------------------------------------------- 10. Lightbringer  (attack 2.65 hearts)
     private static Power lightbringer() {
         return new Power("lightbringer", "Lightbringer",
-                new Ability("Solar Beam", 45, p -> {
+                new Ability("Solar Beam", 50, p -> {
                     // Hits everything in every direction within 8 blocks (walls still block it)
                     for (LivingEntity le : Reach.targets(p, "lightbringer")) {
                         Fx.damage(p, le, 2.65);

@@ -216,8 +216,8 @@ final class Shapes {
     /** Draws the shape of a movement or healing ability. */
     static void utility(Player p, String id) {
         switch (id) {
-            case "pyromancer" -> wedge(p, 7, Particle.FLAME, null); // arrowhead of fire cutting ahead
-            case "aqua" -> wedge(p, 10, Particle.DUST, dust(120, 210, 255, 1.4f)); // bow wave
+            case "pyromancer" -> wedge(p, 12, Particle.FLAME, null); // arrowhead of fire cutting ahead
+            case "aqua" -> wedge(p, 20, Particle.DUST, dust(120, 210, 255, 1.4f)); // bow wave
             case "frostbinder" -> animate(p, 100, t -> { // two skate blade tracks
                 Axes x = Axes.of(Fx.flat(p.getLocation().getDirection()).add(new Vector(0, 1.0E-3, 0)));
                 for (double d = 0; d < 0.8; d += 0.2) {
