@@ -43,10 +43,13 @@ Edit them in the `PASSIVES` map at the top of `Powers.java`.
 | Terra | Tremor Crush | 3 hearts | Solid Stone | 3 absorption hearts + Resistance II for 6 seconds (no slowness) |
 
 ## Damage
-Every attack deals a **fixed amount between 1.5 and 3 hearts, different for each power** (table above). It is the same no matter what armor, enchantments or Resistance the target has. Only absorption hearts (from Solid Stone or Blood Siphon) can soak it up. Edit values in `Powers.java`. Creative-mode players can't be hurt.
+Every attack deals a **fixed amount between 1.5 and 3 hearts, different for each power** (table above). It is the same no matter what armor, enchantments or Resistance the target has. Only absorption hearts (from Solid Stone) can soak it up. Edit values in `Powers.java`. Creative-mode players can't be hurt.
 
 ## Cooldown HUD
 The action bar shows each ability with an icon, the key *you* have bound (it adapts to your keybinds), a fill bar in the power's own color, and READY / seconds left. Colors and icons are in `PowerStyle.java`.
+
+## Ultimate
+Land 30 hits (melee, arrows or abilities, on players or mobs) and your damage is doubled for 15 seconds. It starts by itself. Turn on the on-screen charge bar in the `/dusk` menu. Changing power resets the charge.
 
 ## Particle size
 `/dusk` menu, bottom left: Small, Normal, Large or Huge. It only changes what you see. Dust particles are resized; other particle types can't be resized by a plugin, so more or fewer are sent.
@@ -55,7 +58,7 @@ The action bar shows each ability with an icon, the key *you* have bound (it ada
 Shine and Solid Stone: 75 seconds.
 
 ## Power roll
-Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a short roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
+Anyone with no saved power (new players, or anyone who has never had one) gets a random power with a slot-machine roll animation. The power is saved on the player, so it stays when they leave and rejoin. `/dusk clear` removes it (they will re-roll next join); `/dusk set` changes it.
 
 ## Commands
 - `/dusk start` – (admin) switch the plugin on and roll everyone. Nothing works before this; later joiners roll automatically

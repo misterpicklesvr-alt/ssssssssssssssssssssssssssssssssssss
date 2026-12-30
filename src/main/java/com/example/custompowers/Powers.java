@@ -150,8 +150,8 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Flame Dash", 40, p -> {
-                    // Keeps pushing you forward for 12 ticks instead of one single shove, so it goes much further
-                    Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 12 ticks = ~14 blocks
+                    // Keeps pushing you forward for 7 ticks instead of one single shove, so it goes much further
+                    Vector dash = p.getEyeLocation().getDirection().multiply(1.17); // 1.17 blocks/tick x 7 ticks = ~8 blocks
                     dash.setY(Math.max(dash.getY() * 0.5, 0.1));
                     Fx.launch(p, dash);
                     Fx.noFall(p, 5); // no fall damage after the dash
@@ -161,8 +161,8 @@ final class Powers {
                     ParticleSize.spawn(start.getWorld(), Particle.EXPLOSION, start, 1);
                     ring(start.clone().add(0, 0.2, 0), Particle.FLAME, 1.6, 20, null);
                     // Look: a thick blazing trail of flames, lava sparks and smoke behind you
-                    repeat(p, 14, (t, l) -> {
-                        if (t < 12) {
+                    repeat(p, 9, (t, l) -> {
+                        if (t < 7) {
                             p.setVelocity(dash);
                             p.setFallDistance(0f);
                         }
@@ -227,13 +227,14 @@ final class Powers {
                     LivingEntity locked = first(p, "frostbinder");
                     if (locked == null) return false;
                     for (int i = -1; i <= 1; i++) {
+                        boolean counts = i == 0; // the three shards count as one hit
                         Fx.homing(p, locked, i * 0.8, 1.2, Particle.DUST, dust(120, 220, 255, 1.7f), (loc, hit) -> {
                             World w = loc.getWorld();
                             // Look: a burst of ice shards and snow where each spike lands
                             ParticleSize.spawn(w, Particle.BLOCK, loc, 30, 0.4, 0.4, 0.4, 0, Material.ICE.createBlockData());
                             ParticleSize.spawn(w, Particle.SNOWFLAKE, loc, 30, 0.5, 0.5, 0.5, 0.08);
                             hit.setNoDamageTicks(0); // let all three shards land
-                            Fx.damage(p, hit, 0.7); // 3 shards x 0.7 heart = 2.1 hearts total
+                            Fx.damage(p, hit, 0.7, counts); // 3 shards x 0.7 heart = 2.1 hearts total
                             Fx.effect(hit, PotionEffectType.SLOWNESS, 3, 1);
                         });
                     }
@@ -493,7 +494,7 @@ final class Powers {
                     return true;
                 }),
                 new Ability("Tidal Rush", 40, p -> {
-                    // A long riptide surge you can steer by looking around. Faster in water or rain.
+                    // A short riptide surge you can steer by looking around. Faster in water or rain.
                     Fx.heal(p, 2); // dash + 2 hearts of healing
                     Fx.noFall(p, 6); // no fall damage after the dash
                     Fx.effect(p, PotionEffectType.WATER_BREATHING, 10, 0);
@@ -503,7 +504,7 @@ final class Powers {
                     ParticleSize.spawn(p.getWorld(), Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.3, 0.2, 0.3, 0);
                     p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1f, 1f);
                     Set<UUID> alreadyHit = new HashSet<>();
-                    repeat(p, 20, (t, l) -> {
+                    repeat(p, 10, (t, l) -> {
                         boolean wet = p.isInWater() || p.isInRain();
                         Vector dir = p.getEyeLocation().getDirection();
                         Vector v = dir.clone().multiply(wet ? 1.6 : 1.15);
@@ -541,7 +542,7 @@ final class Powers {
                                 le.setVelocity(away.multiply(0.9).setY(0.5));
                             }
                         }
-                        if (t == 19) { // finishing splash
+                        if (t == 9) { // finishing splash
                             p.setVelocity(v.multiply(0.35));
                             ring(l.clone().add(0, 0.3, 0), Particle.SPLASH, 1.5, 24, null);
                             ring(l.clone().add(0, 0.3, 0), Particle.BUBBLE_POP, 2.5, 36, null);

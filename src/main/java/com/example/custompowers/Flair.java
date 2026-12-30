@@ -137,7 +137,7 @@ final class Flair {
                 play(p, Sound.ENTITY_GHAST_SHOOT, 0.6f, 0.8f, 0);
             }
             case "pyromancer:2" -> { // jet afterburner
-                animate(p, 14, (t, w, l) -> {
+                animate(p, 9, (t, w, l) -> {
                     ParticleSize.spawn(w, Particle.SOUL_FIRE_FLAME, l.clone().add(0, 0.5, 0), 12, 0.2, 0.2, 0.2, 0.05);
                     circle(l.clone().add(0, 0.2, 0), Particle.FLAME, 0.9, 14, null);
                     if (t % 4 == 0) w.playSound(l, Sound.ITEM_FIRECHARGE_USE, 0.6f, 1.4f);
